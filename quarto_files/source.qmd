@@ -1,0 +1,114 @@
+---
+title: "Fama-French 5-Factor Model efficacy on US Small-Cap stocks"
+author: "Georgios Karagiannidis"
+date: "2025-12-30"
+format:
+  pdf:
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{mathtools}
+---
+
+## Abstract
+
+*[Brief summary of the research question, methodology, and key findings. Typically 150-250 words. Include: the research question, data used, methodology (OLS and HAC regressions), main findings, and conclusions.]*
+
+## Introduction
+
+Understanding what drives stock returns is a fundamental question in finance. The Capital Asset Pricing Model (CAPM) was one of the first attempts to answer this question. CAPM suggests that a stock's expected return depends only on its sensitivity to overall market movements, measured by a factor called the market risk premium. However, CAPM has a significant problem: it cannot explain why small stocks tend to outperform large stocks, or why value stocks (those with low price-to-book ratios) tend to outperform growth stocks. These patterns, known as the size and value effects, represent important anomalies that CAPM fails to capture.
+
+To address these limitations, the Fama-French three-factor model was developed. This model builds on CAPM by adding two additional factors beyond the market factor: the Small Minus Big (SMB) factor, which captures the size effect, and the High Minus Low (HML) factor, which captures the value effect. The three-factor model does a much better job explaining stock returns than CAPM alone. However, it may still have a potential issue: it might not fully account for other important characteristics like a company's profitability or investment behavior.
+
+The Fama-French five-factor model extends the three-factor model by adding two more factors: Robust Minus Weak (RMW), which captures profitability differences, and Conservative Minus Aggressive (CMA), which captures investment pattern differences. The five-factor model builds upon the three-factor model in an attempt to provide a more complete explanation of stock returns.
+
+This paper examines whether these factor models can explain the returns of a portfolio of micro-cap and small-cap stocks. Micro-cap and small-cap stocks are smaller companies that often have higher volatility and may behave differently than larger stocks. We construct an equal-weighted portfolio from 40 U.S.-listed micro/small-cap stocks and test whether the Fama-French three-factor and five-factor models can explain the portfolio's excess returns using daily data from 1990 onward. We use Ordinary Least Squares (OLS) regression and also report robust standard errors (HAC/Newey-West) to account for potential issues with the regression assumptions.
+
+### Research Question
+
+This study addresses the following research questions:
+
+1. Do standard equity risk factors explain the portfolio's excess returns?
+2. How does the portfolio's exposure to the market factor (Mkt-RF) compare to its exposure to other Fama-French factors (SMB, HML, RMW, CMA)?
+3. Which model explains the portfolio returns better: the three-factor model or the five-factor model?
+
+We expect that while the factors may be statistically significant, micro-cap portfolios will likely show relatively low R-squared values because these smaller stocks tend to have more company-specific risk that the factors cannot explain.
+
+### Paper Organization
+
+The rest of this paper is organized as follows. Section 2 reviews relevant literature on Fama-French factor models and studies on small-cap stock performance. Section 3 describes the data we use, how we construct our sample, and the regression methods we employ. Section 4 presents the regression results from both the three-factor and five-factor models, using both standard OLS and robust HAC standard errors. Section 5 discusses what the results mean and their limitations. Section 6 summarizes the main findings and suggests directions for future research.
+
+## Literature Review
+
+*[Review of relevant literature on:*
+- *Fama-French factor models (3-factor, 5-factor, 6-factor)*
+- *Empirical studies on small-cap stock performance*
+- *Previous econometric analyses using OLS and HAC regressions*
+- *Gaps in the literature that this paper addresses*
+*]*
+
+## Data and Methodology
+
+### Data Description
+
+*[Describe the data sources, sample period, and variables used:*
+- *Data sources (e.g., CRSP, Kenneth French's website)*
+- *Time period covered*
+- *Variables: excess returns, market factor (MKT), size factor (SMB), value factor (HML), profitability factor (RMW), investment factor (CMA), risk-free rate*
+- *Summary statistics*
+*]*
+
+### Methodology
+
+*[Describe the econometric methodology:*
+- *Fama-French 5-factor model specification:*
+  $$R_{i,t} - R_{f,t} = \alpha_i + \beta_{i,MKT}(R_{M,t} - R_{f,t}) + \beta_{i,SMB}SMB_t + \beta_{i,HML}HML_t + \beta_{i,RMW}RMW_t + \beta_{i,CMA}CMA_t + \epsilon_{i,t}$$
+- *OLS regression assumptions and estimation*
+- *HAC (Heteroskedasticity and Autocorrelation Consistent) standard errors*
+- *Diagnostic tests (if applicable)*
+*]*
+
+## Results
+
+*[Present the regression results:*
+- *OLS regression results with standard errors*
+- *HAC regression results with robust standard errors*
+- *Tables comparing OLS vs HAC estimates*
+- *Interpretation of coefficients (factor loadings)*
+- *Statistical significance of factors*
+- *Model fit statistics (R-squared, adjusted R-squared)*
+*]*
+
+### OLS Regression Results
+
+*[Present and discuss OLS regression output here. Include tables and interpretation.]*
+
+### HAC Regression Results
+
+*[Present and discuss HAC regression output here. Compare with OLS results and discuss differences in standard errors.]*
+
+## Discussion
+
+*[Interpretation of results:*
+- *Economic significance of the factor loadings*
+- *Which factors are most important for explaining small-cap stock returns*
+- *Comparison of OLS vs HAC results*
+- *Implications for asset pricing and portfolio management*
+- *Limitations of the analysis*
+*]*
+
+## Conclusion
+
+*[Summary of findings:*
+- *Main conclusions from the analysis*
+- *Contribution to the literature*
+- *Potential extensions and future research directions*
+*]*
+
+## References
+
+*[Bibliography section. Use proper citation format (e.g., APA, Chicago, or your institution's preferred style). Example entries:*
+
+- *Fama, E. F., & French, K. R. (1993). Common risk factors in the returns on stocks and bonds. Journal of Financial Economics, 33(1), 3-56.*
+- *Fama, E. F., & French, K. R. (2015). A five-factor asset pricing model. Journal of Financial Economics, 116(1), 1-22.*
+*]*
