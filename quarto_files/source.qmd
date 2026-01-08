@@ -1,5 +1,5 @@
 ---
-title: "Fama-French 5-Factor Model efficacy on US Small-Cap stocks"
+title: "Determinants of Housing Prices: A Regression Analysis of Boston Real Estate"
 author: "Georgios Karagiannidis"
 date: "2025-12-30"
 format:
@@ -8,107 +8,161 @@ format:
       text: |
         \usepackage{amsmath}
         \usepackage{mathtools}
+        \usepackage{booktabs}
+        \usepackage[table]{xcolor}
 ---
-
-## Abstract
-
-*[Brief summary of the research question, methodology, and key findings. Typically 150-250 words. Include: the research question, data used, methodology (OLS and HAC regressions), main findings, and conclusions.]*
 
 ## Introduction
 
-Understanding what drives stock returns is a fundamental question in finance. The Capital Asset Pricing Model (CAPM) was one of the first attempts to answer this question. CAPM suggests that a stock's expected return depends only on its sensitivity to overall market movements, measured by a factor called the market risk premium. However, CAPM has a significant problem: it cannot explain why small stocks tend to outperform large stocks, or why value stocks (those with low price-to-book ratios) tend to outperform growth stocks. These patterns, known as the size and value effects, represent important anomalies that CAPM fails to capture.
+Housing prices are a crucial economic indicator that reflects the overall health of a country's economy. In this paper, we attempt to uncover which factors most influence housing prices in the Boston area.
 
-To address these limitations, the Fama-French three-factor model was developed. This model builds on CAPM by adding two additional factors beyond the market factor: the Small Minus Big (SMB) factor, which captures the size effect, and the High Minus Low (HML) factor, which captures the value effect. The three-factor model does a much better job explaining stock returns than CAPM alone. However, it may still have a potential issue: it might not fully account for other important characteristics like a company's profitability or investment behavior.
+## Data
 
-The Fama-French five-factor model extends the three-factor model by adding two more factors: Robust Minus Weak (RMW), which captures profitability differences, and Conservative Minus Aggressive (CMA), which captures investment pattern differences. The five-factor model builds upon the three-factor model in an attempt to provide a more complete explanation of stock returns.
+The data is sourced from the [Boston Housing Dataset](https://www.kaggle.com/datasets/vikrambhindi/boston-housing-dataset) on Kaggle, which was originally published by Harrison, D. and Rubinfeld, D.L on 1978. It is being maintained by Carnegie Mellon University on their [website](https://lib.stat.cmu.edu/datasets/boston). The Boston housing dataset contains 506 observations and 14 variables. 
 
-This paper examines whether these factor models can explain the returns of a portfolio of micro-cap and small-cap stocks. Micro-cap and small-cap stocks are smaller companies that often have higher volatility and may behave differently than larger stocks. We construct an equal-weighted portfolio from 40 U.S.-listed micro/small-cap stocks and test whether the Fama-French three-factor and five-factor models can explain the portfolio's excess returns using daily data from 1990 onward. We use Ordinary Least Squares (OLS) regression and also report robust standard errors (HAC/Newey-West) to account for potential issues with the regression assumptions.
+However, in some rows, there is missing data. We will need to clean the data before we can use it. I decided dropping the rows that contain null values is the optimal way to go, since they are only 13 rows out of 506 and there is no good way to make reasonable assumptions about the missing data. The data set up to this point contains 394 rows.
 
-### Research Question
+## Methods
 
-This study addresses the following research questions:
+First step is to familiarize ourselves with the dataset. Each row represents a census tract in the Boston area. Each column in the dataset is a variable that is as follows:
 
-1. Do standard equity risk factors explain the portfolio's excess returns?
-2. How does the portfolio's exposure to the market factor (Mkt-RF) compare to its exposure to other Fama-French factors (SMB, HML, RMW, CMA)?
-3. Which model explains the portfolio returns better: the three-factor model or the five-factor model?
+- CRIM:     per capita crime rate by town
+- ZN:       proportion of residential land zoned for lots over 25,000 sq.ft.
+- INDUS:    proportion of non-retail business acres per town
+- CHAS:     Charles River dummy variable (= 1 if tract bounds river; 0 otherwise)
+- NOX:      nitric oxides concentration (parts per 10 million)
+- RM:       average number of rooms per dwelling
+- AGE:      proportion of owner-occupied units built prior to 1940
+- DIS:      weighted distances to five Boston employment centres
+- RAD:      index of accessibility to radial highways
+- TAX:      full-value property-tax rate per $10,000
+- PTRATIO:  pupil-teacher ratio by town
+- B:        $1000(Bk - 0.63)^2$, where  $Bk$ is the proportion of blacks by town
+- LSTAT:    % lower status of the population
+- MEDV     Median value of owner-occupied homes in $1000's
 
-We expect that while the factors may be statistically significant, micro-cap portfolios will likely show relatively low R-squared values because these smaller stocks tend to have more company-specific risk that the factors cannot explain.
+### Summary Statistics
 
-### Paper Organization
+Here are the summary statistics for the dataset.
 
-The rest of this paper is organized as follows. Section 2 reviews relevant literature on Fama-French factor models and studies on small-cap stock performance. Section 3 describes the data we use, how we construct our sample, and the regression methods we employ. Section 4 presents the regression results from both the three-factor and five-factor models, using both standard OLS and robust HAC standard errors. Section 5 discusses what the results mean and their limitations. Section 6 summarizes the main findings and suggests directions for future research.
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
 
-## Literature Review
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+# Drop rows where MEDV is capped at 50
+clean_data = clean_data[clean_data['MEDV'] < 50]
 
-*[Review of relevant literature on:*
-- *Fama-French factor models (3-factor, 5-factor, 6-factor)*
-- *Empirical studies on small-cap stock performance*
-- *Previous econometric analyses using OLS and HAC regressions*
-- *Gaps in the literature that this paper addresses*
-*]*
+# Compute summary statistics
+summary_stats = clean_data.describe().T
+summary_stats = summary_stats[['mean', '50%', 'min', 'max', 'std']]
+summary_stats.columns = ['Mean', 'Median', 'Min', 'Max', 'Std']
+summary_stats = summary_stats.round(3)
 
-## Data and Methodology
+# Display as a formatted table
+print(summary_stats.to_markdown())
+```
+First thing to notice is that the value of owner-occupied homes has a max of 50. Taking a closer look at the dataset, there are 16 rows with a value of 50 for the MEDV variable. This is because the data was capped/censored at 50, so properties with a value over 50 were assigned that value. It is reasonable to proceed with dropping the rows that contain a value of 50 for the MEDV variable. The dataset now contains 382 rows.
 
-### Data Description
 
-*[Describe the data sources, sample period, and variables used:*
-- *Data sources (e.g., CRSP, Kenneth French's website)*
-- *Time period covered*
-- *Variables: excess returns, market factor (MKT), size factor (SMB), value factor (HML), profitability factor (RMW), investment factor (CMA), risk-free rate*
-- *Summary statistics*
-*]*
 
-### Methodology
 
-*[Describe the econometric methodology:*
-- *Fama-French 5-factor model specification:*
-  $$R_{i,t} - R_{f,t} = \alpha_i + \beta_{i,MKT}(R_{M,t} - R_{f,t}) + \beta_{i,SMB}SMB_t + \beta_{i,HML}HML_t + \beta_{i,RMW}RMW_t + \beta_{i,CMA}CMA_t + \epsilon_{i,t}$$
-- *OLS regression assumptions and estimation*
-- *HAC (Heteroskedasticity and Autocorrelation Consistent) standard errors*
-- *Diagnostic tests (if applicable)*
-*]*
+### Correlation Matrix
 
-## Results
+Notice: While spatial autocorrelation (the clustering of similar-valued homes in geographic space) likely exists in housing markets, this dataset contains no spatial identifiers (coordinates, adjacency information) to construct a spatial weights matrix. Without knowing which census tracts neighbor each other, formal spatial autocorrelation tests like Moran's I cannot be performed. The analysis therefore assumes spatial independence as a simplifying assumption.
 
-*[Present the regression results:*
-- *OLS regression results with standard errors*
-- *HAC regression results with robust standard errors*
-- *Tables comparing OLS vs HAC estimates*
-- *Interpretation of coefficients (factor loadings)*
-- *Statistical significance of factors*
-- *Model fit statistics (R-squared, adjusted R-squared)*
-*]*
+```{python}
+#| echo: false
+#| fig-width: 10
+#| fig-height: 8
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
 
-### OLS Regression Results
+plt.rcParams['figure.dpi'] = 300
 
-*[Present and discuss OLS regression output here. Include tables and interpretation.]*
+# Load and clean the data (same as above)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
 
-### HAC Regression Results
+# Compute correlation matrix
+correlation_matrix = clean_data.corr()
 
-*[Present and discuss HAC regression output here. Compare with OLS results and discuss differences in standard errors.]*
+# Create heatmap using matplotlib
+fig, ax = plt.subplots(figsize=(10, 8))
+im = ax.imshow(correlation_matrix, cmap='coolwarm', aspect='auto', vmin=-1, vmax=1)
 
-## Discussion
+# Add colorbar
+cbar = plt.colorbar(im, ax=ax, shrink=0.8)
+cbar.set_label('Correlation', rotation=270, labelpad=20)
 
-*[Interpretation of results:*
-- *Economic significance of the factor loadings*
-- *Which factors are most important for explaining small-cap stock returns*
-- *Comparison of OLS vs HAC results*
-- *Implications for asset pricing and portfolio management*
-- *Limitations of the analysis*
-*]*
+# Set ticks and labels
+ax.set_xticks(np.arange(len(correlation_matrix.columns)))
+ax.set_yticks(np.arange(len(correlation_matrix.columns)))
+ax.set_xticklabels(correlation_matrix.columns, rotation=45, ha='right')
+ax.set_yticklabels(correlation_matrix.columns)
 
-## Conclusion
+# Add correlation values as text annotations
+for i in range(len(correlation_matrix.columns)):
+    for j in range(len(correlation_matrix.columns)):
+        text = ax.text(j, i, f'{correlation_matrix.iloc[i, j]:.2f}',
+                      ha="center", va="center", color="black", fontsize=8)
 
-*[Summary of findings:*
-- *Main conclusions from the analysis*
-- *Contribution to the literature*
-- *Potential extensions and future research directions*
-*]*
+plt.title('Correlation Matrix Heatmap', fontsize=14, fontweight='bold', pad=20)
+plt.tight_layout()
+plt.show()
+```
 
-## References
+### Multicollinearity
 
-*[Bibliography section. Use proper citation format (e.g., APA, Chicago, or your institution's preferred style). Example entries:*
+We can see there is high correlation between the property tax rate (TAX) and the index of accessibility to radial highways. If we know that under these circumstances, our model will exhibit multicollinearity. We will have to figure out how to handle this situation according to econometric theory. Using Chapter 3 of Wooldridge (2016), let $\hat{\beta}_{TAX}$ and $\hat{\beta}_{RAD}$ be the OLS estimators of the coefficients of TAX and RAD, respectively. Then, let $\tilde{\beta}_{TAX}$ be the OLS estimator of the coefficients of TAX, given we drop the variable RAD. Note that this assumption could have been done the other way around at this point, it doesn't matter. Our model would, in theory, be underdetermined. As a result, our model will be endogenous, and our OLS estimator for TAX will be biased.
 
-- *Fama, E. F., & French, K. R. (1993). Common risk factors in the returns on stocks and bonds. Journal of Financial Economics, 33(1), 3-56.*
-- *Fama, E. F., & French, K. R. (2015). A five-factor asset pricing model. Journal of Financial Economics, 116(1), 1-22.*
-*]*
+However, If we can reasonably assume that $\tilde{\beta}_{RAD} = 0$, we can drop that variable since it will not cause $\tilde{\beta}_{TAX}$ to be biased. As I said, this is just an example, of course, and the same thing could be true the other way around, by dropping the TAX variable and keeping the RAD variable. We shall decide what to do in the next section.
+
+### OLS Regression
+
+Now, let's run the OLS regression. Table @ref(tbl:ols-results) presents the OLS regression results. Using Python, we get the following result:
+
+\begin{table}[h]
+\centering
+\caption{OLS Regression Results}
+\label{tbl:ols-results}
+\begin{tabular}{lcccc}
+\toprule
+Variable & Coefficient & Std. Error & t-statistic & P-value \\
+\midrule
+Constant & 31.5070 & 4.564 & 6.904 & 0.000 \\
+CRIM & -0.1014 & 0.026 & -3.930 & 0.000 \\
+ZN & 0.0413 & 0.012 & 3.483 & 0.001 \\
+INDUS & -0.0340 & 0.053 & -0.636 & 0.525 \\
+CHAS & 0.9014 & 0.791 & 1.139 & 0.255 \\
+NOX & -13.5282 & 3.398 & -3.981 & 0.000 \\
+RM & 3.7673 & 0.398 & 9.472 & 0.000 \\
+AGE & -0.0300 & 0.012 & -2.585 & 0.010 \\
+DIS & -1.2394 & 0.170 & -7.288 & 0.000 \\
+\rowcolor{lightgray}
+RAD & 0.2489 & 0.055 & 4.496 & 0.000 \\
+\rowcolor{lightgray}
+TAX & -0.0146 & 0.003 & -4.609 & 0.000 \\
+PTRATIO & -0.7719 & 0.114 & -6.785 & 0.000 \\
+B & 0.0085 & 0.002 & 3.597 & 0.000 \\
+LSTAT & -0.3111 & 0.045 & -6.862 & 0.000 \\
+\midrule
+Observations & \multicolumn{4}{c}{382} \\
+R-squared & \multicolumn{4}{c}{0.801} \\
+Adjusted R-squared & \multicolumn{4}{c}{0.794} \\
+F-statistic & \multicolumn{4}{c}{113.6 (p-value: 4.75e-120)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We can clearly see that, despite the fact that  $\tilde{\beta}_{TAX}=-0.0146$ is relatively close to zero, the p-value is very small. This is a clear indication that the TAX variable is statistically significant. We cannot drop neither variable on the basis of statistical significance.
+
+Since we cannot drop either variable, we shall once again refer to the theory to figure out what to do. According to Wooldridge (2016), we know that if we can't reasonably assume that the coefficient of either explanatory variable is equal to zero, we need to make a compromise. This is known as the Bias-Variance Tradeoff. If our sample is small, our variance is larger. In this case, multicollinearity is a big issue because it increases the variance of our estimators, making them less precise, and thus more likely to be insignificant. As a result, one might choose to drop the variable with the smallest $|t|$, or maybe the one that would be considered most imprecise as far as data quality or economic theory goes (RAD is an integer-based index. TAX is a continuous variable and might have been preferred). Consequently, one would have exchanged estimator unbiasedness for precision.
+
+Despite that fact, in our case, both variables have $|t| > 2.589$, indicating a reasonable standard error with a 99\% confidence level. Even with the "penalty" of multicollinearity inflating the variance, our sample provides enough information to produce highly significant results. We, therefore, shall proceed with our model as is for now.
