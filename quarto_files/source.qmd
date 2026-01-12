@@ -43,7 +43,7 @@ First step is to familiarize ourselves with the dataset. Each row represents a c
 
 ### Summary Statistics
 
-Here are the summary statistics for the dataset.
+\autoref{tbl:summary-stats} presents the summary statistics for the dataset.
 
 ```{python}
 #| echo: false
@@ -63,22 +63,72 @@ summary_stats = summary_stats[['mean', '50%', 'min', 'max', 'std']]
 summary_stats.columns = ['Mean', 'Median', 'Min', 'Max', 'Std']
 summary_stats = summary_stats.round(3)
 
-# Display as a formatted table
-print(summary_stats.to_markdown())
+# Display as a formatted table with label
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Summary Statistics}")
+print("\\label{tbl:summary-stats}")
+print(summary_stats.to_latex(index=True, escape=False, float_format="%.3f"))
+print("\\end{table}")
 ```
 First thing to notice is that the value of owner-occupied homes has a max of 50. Taking a closer look at the dataset, there are 16 rows with a value of 50 for the MEDV variable. This is because the data was capped/censored at 50, so properties with a value over 50 were assigned that value. It is reasonable to proceed with dropping the rows that contain a value of 50 for the MEDV variable. The dataset now contains 382 rows.
 
 
+### Spatial Autocorrelation Test
 
+While spatial autocorrelation (the clustering of similar-valued homes in geographic space) likely exists in housing markets, this dataset contains no spatial identifiers (coordinates, adjacency information) to construct a spatial weights matrix. Without knowing which census tracts neighbor each other, formal spatial autocorrelation tests like Moran's I cannot be performed. However, we can use the Durbin-Watson test as a proxy for spatial autocorrelation by sorting the data according to DIS (weighted distances to five Boston employment centres). This creates a spatial ordering where observations with similar DIS values are likely to be spatially close, allowing us to test whether nearby observations have correlated residuals.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.stattools import durbin_watson
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Sort by DIS (ascending - closest to employment centers first)
+clean_data_sorted = clean_data.sort_values('DIS').reset_index(drop=True)
+
+# Prepare regression data
+X = clean_data_sorted.drop('MEDV', axis=1)
+y = clean_data_sorted['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Calculate Durbin-Watson statistic
+dw_statistic = durbin_watson(model.resid)
+
+# Display results
+print(f"Durbin-Watson Statistic: {dw_statistic:.4f}\n")
+print("Interpretation:")
+if dw_statistic < 1.5:
+    print(f"DW = {dw_statistic:.4f} < 1.5: Evidence of positive autocorrelation")
+    print("Nearby observations (in terms of DIS) tend to have similar residuals.")
+elif dw_statistic > 2.5:
+    print(f"DW = {dw_statistic:.4f} > 2.5: Evidence of negative autocorrelation")
+    print("Nearby observations tend to have opposite-signed residuals.")
+else:
+    print(f"DW = {dw_statistic:.4f} ≈ 2: No significant autocorrelation detected")
+    print("Residuals appear to be independent when ordered by DIS.")
+```
+
+The Durbin-Watson statistic ranges from 0 to 4, with values close to 2 indicating no autocorrelation. Values significantly less than 2 suggest positive autocorrelation (nearby observations have similar residuals), while values significantly greater than 2 suggest negative autocorrelation. Since we sorted the data by DIS, a low Durbin-Watson statistic would indicate that census tracts with similar distances to employment centers tend to have similar prediction errors, which could be evidence of spatial clustering in the housing market that is not captured by our explanatory variables.
 
 ### Correlation Matrix
-
-Notice: While spatial autocorrelation (the clustering of similar-valued homes in geographic space) likely exists in housing markets, this dataset contains no spatial identifiers (coordinates, adjacency information) to construct a spatial weights matrix. Without knowing which census tracts neighbor each other, formal spatial autocorrelation tests like Moran's I cannot be performed. The analysis therefore assumes spatial independence as a simplifying assumption.
 
 ```{python}
 #| echo: false
 #| fig-width: 10
 #| fig-height: 8
+#| fig-cap: "Correlation Matrix Heatmap"
+#| label: fig-correlation-matrix
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -126,7 +176,7 @@ However, If we can reasonably assume that $\tilde{\beta}_{RAD} = 0$, we can drop
 
 ### OLS Regression
 
-Now, let's run the OLS regression. Table @ref(tbl:ols-results) presents the OLS regression results. Using Python, we get the following result:
+Now, let's run the OLS regression. \autoref{tbl:ols-results} presents the OLS regression results. Using Python, we get the following result:
 
 \begin{table}[h]
 \centering
@@ -166,3 +216,374 @@ We can clearly see that, despite the fact that  $\tilde{\beta}_{TAX}=-0.0146$ is
 Since we cannot drop either variable, we shall once again refer to the theory to figure out what to do. According to Wooldridge (2016), we know that if we can't reasonably assume that the coefficient of either explanatory variable is equal to zero, we need to make a compromise. This is known as the Bias-Variance Tradeoff. If our sample is small, our variance is larger. In this case, multicollinearity is a big issue because it increases the variance of our estimators, making them less precise, and thus more likely to be insignificant. As a result, one might choose to drop the variable with the smallest $|t|$, or maybe the one that would be considered most imprecise as far as data quality or economic theory goes (RAD is an integer-based index. TAX is a continuous variable and might have been preferred). Consequently, one would have exchanged estimator unbiasedness for precision.
 
 Despite that fact, in our case, both variables have $|t| > 2.589$, indicating a reasonable standard error with a 99\% confidence level. Even with the "penalty" of multicollinearity inflating the variance, our sample provides enough information to produce highly significant results. We, therefore, shall proceed with our model as is for now.
+
+### Variance Inflation Factor (VIF) Test
+
+We can also use the Variance Inflation Factor (VIF) test to check for multicollinearity. The VIF test is a measure of how much the variance of an estimator is inflated by the presence of other explanatory variables in the model. The VIF test is calculated as follows:
+
+$$VIF = \frac{1}{1 - R^2}$$
+
+Where $R^2$ is the R-squared of the regression of the explanatory variable on all other explanatory variables. \autoref{tbl:vif-results} presents the VIF test results.
+
+\begin{table}[h]
+\centering
+\caption{Variance Inflation Factor (VIF) Test Results}
+\label{tbl:vif-results}
+\begin{tabular}{lc}
+\toprule
+Variable & VIF \\
+\midrule
+\rowcolor{lightgray}
+PTRATIO & 94.37 \\
+\rowcolor{lightgray}
+RM & 91.79 \\
+\rowcolor{lightgray}
+NOX & 77.59 \\
+\rowcolor{lightgray}
+TAX & 57.59 \\
+\rowcolor{lightgray}
+AGE & 22.10 \\
+\rowcolor{lightgray}
+B & 20.42 \\
+\rowcolor{lightgray}
+DIS & 14.70 \\
+\rowcolor{lightgray}
+INDUS & 14.36 \\
+\rowcolor{lightgray}
+RAD & 13.76 \\
+\rowcolor{lightgray}
+LSTAT & 12.07 \\
+ZN & 2.81 \\
+CRIM & 2.01 \\
+CHAS & 1.14 \\
+\midrule
+\multicolumn{2}{l}{\textit{Note: Variables with VIF $\geq$ 10 (highlighted) indicate high multicollinearity.}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+While multicollinearity typically inflates the variance of OLS coefficient estimates, thereby reducing their precision and potentially affecting statistical significance, most of our coefficient estimates remain statistically significant. The notable exceptions are the INDUS and CHAS variables, with p-values of 0.525 and 0.255, respectively. At the 95\% confidence level (where $|t|>1.966$), we fail to reject the null hypothesis that these coefficients are equal to zero, suggesting that these variables do not have a statistically significant effect on the dependent variable. It is also important to note that a high VIF, like in the case of INDUS, doesn't tell us the variable is irrelevant. It only tells us that the standard error is inflated. 
+
+What should we do then? Should we drop the insignificant variables? The answer in our case is no, because economic theory tells us that industrial areas typically have lower housing values due to pollution, noise, and aesthetics, in the case of INDUS. In the case of CHAS, waterfront/river views are often priced as amenities. We can't reasonably assume that these variables are irrelevant, and dropping them would potentially introduce bias to all our estimators (Wooldridge, 2016).
+
+### Heteroscedasticity
+
+We will now test for heteroscedasticity using the Breusch-Pagan test. The Breusch-Pagan test tests the null hypothesis that the error variance is constant (homoscedasticity) against the alternative that the error variance is a function of the explanatory variables (heteroscedasticity). \autoref{tbl:bp-test} presents the Breusch-Pagan test results.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.diagnostic import het_breuschpagan
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Perform Breusch-Pagan test
+bp_test = het_breuschpagan(model.resid, X_with_const)
+
+# Extract test statistics
+bp_lm_statistic = bp_test[0]
+bp_lm_pvalue = bp_test[1]
+bp_f_statistic = bp_test[2]
+bp_f_pvalue = bp_test[3]
+
+# Display results as a LaTeX table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Breusch-Pagan Test for Heteroscedasticity}")
+print("\\label{tbl:bp-test}")
+print("\\begin{tabular}{lcc}")
+print("\\toprule")
+print("Test Statistic & Value & p-value \\\\")
+print("\\midrule")
+print(f"Lagrange Multiplier (LM) & {bp_lm_statistic:.4f} & {bp_lm_pvalue:.6f} \\\\")
+print(f"F-statistic & {bp_f_statistic:.4f} & {bp_f_pvalue:.6f} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+print()
+
+# Interpretation
+if bp_lm_pvalue < 0.05:
+    print(f"Reject the null hypothesis at 5\\% significance level (p = {bp_lm_pvalue:.6f} < 0.05). ")
+    print("Evidence of heteroscedasticity detected. ")
+    print("The error variance is not constant across observations.")
+else:
+    print(f"Fail to reject the null hypothesis at 5\\% significance level (p = {bp_lm_pvalue:.6f} $\\geq$ 0.05). ")
+    print("No evidence of heteroscedasticity. ")
+    print("The error variance appears to be constant (homoscedastic).")
+```
+
+```{python}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| fig-cap: "Standardized Residual Plot for Heteroscedasticity"
+#| label: fig-heteroscedasticity
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import statsmodels.api as sm
+
+plt.rcParams['figure.dpi'] = 300
+plt.rcParams['font.size'] = 10
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Get fitted values and standardized residuals (convert to numpy arrays)
+fitted_values = np.array(model.fittedvalues)
+raw_residuals = np.array(model.resid)
+# Standardize residuals by dividing by standard error (sqrt of MSE)
+residuals = raw_residuals / np.sqrt(model.mse_resid)
+
+# Create the residual plot
+fig, ax = plt.subplots(figsize=(8, 6))
+ax.scatter(fitted_values, residuals, alpha=0.6, s=40, 
+           c=residuals, cmap='RdYlBu', edgecolors='black', linewidth=0.3, zorder=3)
+ax.axhline(y=0, color='red', linestyle='--', linewidth=2, label='Zero residual line', zorder=2)
+ax.set_xlabel('Fitted Values (Predicted MEDV)', fontsize=11, fontweight='bold')
+ax.set_ylabel('Standardized Residuals', fontsize=11, fontweight='bold')
+ax.set_title('Residual Plot: Testing for Heteroscedasticity', fontsize=12, fontweight='bold', pad=15)
+ax.grid(True, alpha=0.3, linestyle='--', zorder=1)
+ax.legend(loc='best', frameon=True, fancybox=True, shadow=True, fontsize=9)
+
+plt.tight_layout()
+plt.show()
+```
+
+\autoref{fig-heteroscedasticity} displays the standardized residuals plotted against the fitted values. Standardized residuals are the raw residuals divided by their standard error, which facilitates comparison across observations. If heteroscedasticity is present, we would expect to see a pattern in the spread of residuals (such as a funnel shape, where residuals become more dispersed as fitted values increase or decrease). A random scatter of residuals around the zero line with roughly constant variance suggests homoscedasticity.
+
+In our case, the residuals are indeed scattered around the zero line with roughly constant variance, suggesting homoscedasticity. There seem to be, however, some outliers since their standardized residuals are greater than $|3|$. We need to investigate further.
+
+### Outliers
+
+We will now employ Cook's Distance to identify influential data points that might disproportionately affect the regression model. Observations exhibiting high Cook's D values were evaluated to determine if they represented data entry errors or unique sub-populations. \autoref{tbl:cooks-summary} presents the summary statistics, and \autoref{tbl:cooks-distance} presents the top 10 most influential observations.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance
+influence = OLSInfluence(model)
+cooks_d = np.array(influence.cooks_distance[0])  # Convert to numpy array
+
+# Identify influential observations
+# Common thresholds: 4/n (conservative) or 1 (more strict)
+n = len(y)
+threshold_conservative = 4 / n
+threshold_strict = 1.0
+
+# Find observations above thresholds
+influential_conservative = np.where(cooks_d > threshold_conservative)[0]
+influential_strict = np.where(cooks_d > threshold_strict)[0]
+
+# Get top influential observations (top 10 by Cook's D)
+top_indices = np.argsort(cooks_d)[::-1][:10]
+
+# Convert residuals to numpy array for indexing
+residuals_arr = np.array(model.resid)
+
+# Create table data
+table_rows = []
+for idx in top_indices:
+    obs_num = idx + 1  # 1-indexed for display
+    cooks_value = cooks_d[idx]
+    # Get the actual MEDV value for this observation
+    medv_value = clean_data.iloc[idx]['MEDV']
+    # Get standardized residual
+    standardized_resid = residuals_arr[idx] / np.sqrt(model.mse_resid)
+    table_rows.append({
+        'Observation': obs_num,
+        "Cook's D": cooks_value,
+        'MEDV': medv_value,
+        'Std. Residual': standardized_resid
+    })
+
+# Display summary statistics table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Cook's Distance Summary Statistics}")
+print("\\label{tbl:cooks-summary}")
+print("\\begin{tabular}{lc}")
+print("\\toprule")
+print("Statistic & Value \\\\")
+print("\\midrule")
+print(f"Total observations & {n} \\\\")
+print(f"Conservative threshold (4/n) & {threshold_conservative:.4f} \\\\")
+print(f"Strict threshold & {threshold_strict:.4f} \\\\")
+print(f"Observations with Cook's D > 4/n & {len(influential_conservative)} \\\\")
+print(f"Observations with Cook's D > 1 & {len(influential_strict)} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+print()
+
+# Display LaTeX table for top influential observations
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Top 10 Observations by Cook's Distance}")
+print("\\label{tbl:cooks-distance}")
+print("\\begin{tabular}{lcccc}")
+print("\\toprule")
+print("Observation & Cook's D & MEDV & Std. Residual \\\\")
+print("\\midrule")
+
+for row in table_rows:
+    cooks_d_key = "Cook's D"
+    print(f"{row['Observation']} & {row[cooks_d_key]:.4f} & {row['MEDV']:.2f} & {row['Std. Residual']:.3f} \\\\")
+
+print("\\midrule")
+print(f"\\multicolumn{{4}}{{l}}{{\\textit{{Note: Observations with Cook's D > 4/n = {threshold_conservative:.4f} are considered influential.}}}} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+```
+
+Since we have 27 observations with Cook's D $> \\frac{4}{n}$, we will run the regression model again without these observations. If the coefficients change significantly, we will need to investigate further.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without outliers
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_with_const = sm.add_constant(X_clean)
+
+# Run OLS regression without outliers
+model_clean = sm.OLS(y_clean, X_clean_with_const).fit()
+
+# Extract coefficients for comparison (convert to numpy arrays to avoid pandas warnings)
+variables = ['Constant'] + list(X.columns)
+coef_original = np.array(model_original.params.values)
+coef_clean = np.array(model_clean.params.values)
+se_original = np.array(model_original.bse.values)
+se_clean = np.array(model_clean.bse.values)
+pval_original = np.array(model_original.pvalues.values)
+pval_clean = np.array(model_clean.pvalues.values)
+
+# Calculate percentage change in coefficients
+pct_change = [(coef_clean[i] - coef_original[i]) / coef_original[i] * 100 if coef_original[i] != 0 else 0 
+              for i in range(len(variables))]
+
+# Display comparison table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{OLS Regression Results: Comparison with and without Influential Observations}")
+print("\\label{tbl:ols-comparison}")
+print("\\begin{tabular}{lcccccc}")
+print("\\toprule")
+print("Variable & \\multicolumn{2}{c}{With Outliers} & \\multicolumn{2}{c}{Without Outliers} & \\\\")
+print("\\cmidrule(lr){2-3} \\cmidrule(lr){4-5}")
+print(" & Coef. & P-value & Coef. & P-value & \\% Change \\\\")
+print("\\midrule")
+
+for i, var in enumerate(variables):
+    # Format coefficient
+    coef_orig_str = f"{coef_original[i]:.4f}"
+    coef_clean_str = f"{coef_clean[i]:.4f}"
+    
+    # Format p-value
+    if pval_original[i] < 0.001:
+        pval_orig_str = "0.000"
+    else:
+        pval_orig_str = f"{pval_original[i]:.3f}"
+    
+    if pval_clean[i] < 0.001:
+        pval_clean_str = "0.000"
+    else:
+        pval_clean_str = f"{pval_clean[i]:.3f}"
+    
+    # Format percentage change
+    pct_str = f"{pct_change[i]:.2f}\\%"
+    
+    print(f"{var} & {coef_orig_str} & {pval_orig_str} & {coef_clean_str} & {pval_clean_str} & {pct_str} \\\\")
+
+print("\\midrule")
+print(f"Observations & \\multicolumn{{2}}{{c}}{{{len(y)}}} & \\multicolumn{{2}}{{c}}{{{len(y_clean)}}} & - \\\\")
+print(f"R-squared & \\multicolumn{{2}}{{c}}{{{model_original.rsquared:.3f}}} & \\multicolumn{{2}}{{c}}{{{model_clean.rsquared:.3f}}} & - \\\\")
+print(f"Adj. R-squared & \\multicolumn{{2}}{{c}}{{{model_original.rsquared_adj:.3f}}} & \\multicolumn{{2}}{{c}}{{{model_clean.rsquared_adj:.3f}}} & - \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+print()
+
+# Summary of changes
+print(f"**Summary:**")
+print(f"- Removed {len(influential_idx)} influential observations (Cook's D > {threshold:.4f})")
+print(f"- Sample size reduced from {len(y)} to {len(y_clean)} observations")
+print(f"- R-squared changed from {model_original.rsquared:.3f} to {model_clean.rsquared:.3f}")
+print(f"- Adjusted R-squared changed from {model_original.rsquared_adj:.3f} to {model_clean.rsquared_adj:.3f}")
+```
+
+It is evident that removing the outlier observations had a significant impact on the estimated coefficients. Notably, the p-values for the INDUS and CHAS variables decreased from 0.525 and 0.255 to 0.267 and 0.020, respectively, making CHAS statistically significant in the revised model. Additionally, both the R-squared and Adjusted R-squared values increased, indicating that the model now provides a better fit to the data.
