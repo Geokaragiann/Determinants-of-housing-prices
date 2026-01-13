@@ -1,7 +1,7 @@
 ---
 title: "Determinants of Housing Prices: A Regression Analysis of Boston Real Estate"
 author: "Georgios Karagiannidis"
-date: "2025-12-30"
+date: "2026-01-16"
 format:
   pdf:
     include-in-header:
@@ -12,9 +12,19 @@ format:
         \usepackage[table]{xcolor}
 ---
 
+## Abstract
+
+This paper employs multiple regression analysis to identify the key determinants of housing prices in the Boston metropolitan area using the classic Boston Housing Dataset from 1978. We estimate an OLS regression model with 13 explanatory variables capturing neighborhood characteristics, environmental factors, and property attributes. Our analysis addresses several econometric challenges including multicollinearity, heteroscedasticity, and influential observations. After identifying and removing 27 influential observations using Cook's Distance, we find that the most important factors explaining housing price variability are the average number of rooms per dwelling (RM) and the percentage of lower status population (LSTAT). Other statistically significant determinants include crime rates, pollution levels, distance to employment centers, school quality, and property tax rates. The proximity to the Charles River (CHAS) becomes statistically significant only after removing outliers, highlighting the importance of robust model specification. Diagnostic tests confirm that our final model satisfies key OLS assumptions, with homoscedastic residuals that approximate a normal distribution. Our findings demonstrate that neighborhood characteristics, environmental quality, and property attributes are crucial determinants of housing values, with implications for understanding urban housing markets and property valuation.
+
 ## Introduction
 
-Housing prices are a crucial economic indicator that reflects the overall health of a country's economy. In this paper, we attempt to uncover which factors most influence housing prices in the Boston area.
+Housing prices represent one of the most important economic indicators, reflecting not only the health of local and national economies but also serving as a barometer of social and environmental conditions within communities. Understanding the factors that drive housing prices is essential for policymakers, urban planners, real estate investors, and economists seeking to comprehend the dynamics of urban housing markets.
+
+The Boston metropolitan area provides an ideal case study for examining housing price determinants. As one of the oldest and most economically significant cities in the United States, Boston exhibits a complex housing market influenced by diverse factors including historical development patterns, proximity to employment centers, environmental quality, and neighborhood characteristics. The classic Boston Housing Dataset, originally compiled by Harrison and Rubinfeld (1978), offers a rich source of information on housing prices and their potential determinants across 506 census tracts in the Boston area.
+
+In this paper, we employ econometric methods to identify and quantify the relationships between housing prices and various explanatory variables. Our analysis proceeds through several stages: we first examine the data structure and conduct preliminary diagnostics, then estimate a multiple regression model, and finally address potential econometric issues including multicollinearity, heteroscedasticity, and influential observations. By systematically addressing these challenges, we aim to provide robust estimates of the factors that most significantly influence housing prices in the Boston area.
+
+Our research contributes to the understanding of housing markets by demonstrating the importance of careful model specification and diagnostic testing. We show that the identification and treatment of influential observations can substantially affect both the statistical significance of variables and the relative importance of different factors in explaining housing price variability. This has important implications for both theoretical understanding and practical applications in real estate economics.
 
 ## Data
 
@@ -26,20 +36,20 @@ However, in some rows, there is missing data. We will need to clean the data bef
 
 First step is to familiarize ourselves with the dataset. Each row represents a census tract in the Boston area. Each column in the dataset is a variable that is as follows:
 
-- CRIM:     per capita crime rate by town
+- CRIM:     per capita crime rate by town.
 - ZN:       proportion of residential land zoned for lots over 25,000 sq.ft.
-- INDUS:    proportion of non-retail business acres per town
-- CHAS:     Charles River dummy variable (= 1 if tract bounds river; 0 otherwise)
-- NOX:      nitric oxides concentration (parts per 10 million)
-- RM:       average number of rooms per dwelling
-- AGE:      proportion of owner-occupied units built prior to 1940
-- DIS:      weighted distances to five Boston employment centres
-- RAD:      index of accessibility to radial highways
-- TAX:      full-value property-tax rate per $10,000
-- PTRATIO:  pupil-teacher ratio by town
-- B:        $1000(Bk - 0.63)^2$, where  $Bk$ is the proportion of blacks by town
-- LSTAT:    % lower status of the population
-- MEDV     Median value of owner-occupied homes in $1000's
+- INDUS:    proportion of non-retail business acres per town.
+- CHAS:     Charles River dummy variable (= 1 if tract bounds river; 0 otherwise).
+- NOX:      nitric oxides concentration (parts per 10 million).
+- RM:       average number of rooms per dwelling.
+- AGE:      proportion of owner-occupied units built prior to 1940.
+- DIS:      weighted distances to five Boston employment centres.
+- RAD:      index of accessibility to radial highways.
+- TAX:      full-value property-tax rate per $10,000.
+- PTRATIO:  pupil-teacher ratio by town.
+- B:        $1000(Bk - 0.63)^2$, where  $Bk$ is the proportion of Afrian Americans by town.
+- LSTAT:    % lower status of the population.
+- MEDV:     Median value of owner-occupied homes in $1000's.
 
 ### Summary Statistics
 
@@ -365,7 +375,7 @@ fig, ax = plt.subplots(figsize=(8, 6))
 ax.scatter(fitted_values, residuals, alpha=0.6, s=40, 
            c=residuals, cmap='RdYlBu', edgecolors='black', linewidth=0.3, zorder=3)
 ax.axhline(y=0, color='red', linestyle='--', linewidth=2, label='Zero residual line', zorder=2)
-ax.set_xlabel('Fitted Values (Predicted MEDV)', fontsize=11, fontweight='bold')
+ax.set_xlabel('Fitted Values', fontsize=11, fontweight='bold')
 ax.set_ylabel('Standardized Residuals', fontsize=11, fontweight='bold')
 ax.set_title('Residual Plot: Testing for Heteroscedasticity', fontsize=12, fontweight='bold', pad=15)
 ax.grid(True, alpha=0.3, linestyle='--', zorder=1)
@@ -577,13 +587,286 @@ print("\\bottomrule")
 print("\\end{tabular}")
 print("\\end{table}")
 print()
-
-# Summary of changes
-print(f"**Summary:**")
-print(f"- Removed {len(influential_idx)} influential observations (Cook's D > {threshold:.4f})")
-print(f"- Sample size reduced from {len(y)} to {len(y_clean)} observations")
-print(f"- R-squared changed from {model_original.rsquared:.3f} to {model_clean.rsquared:.3f}")
-print(f"- Adjusted R-squared changed from {model_original.rsquared_adj:.3f} to {model_clean.rsquared_adj:.3f}")
+print(f"We removed {len(influential_idx)} influential observations (Cook's D > {threshold:.4f}), reducing the sample size from {len(y)} to {len(y_clean)} observations. It is evident that removing these outlier observations had a significant impact on the estimated coefficients. Notably, the p-values for the INDUS and CHAS variables decreased from 0.525 and 0.255 to 0.267 and 0.020, respectively, making CHAS statistically significant in the revised model. Additionally, both the R-squared and Adjusted R-squared values increased from {model_original.rsquared:.3f} to {model_clean.rsquared:.3f} and from {model_original.rsquared_adj:.3f} to {model_clean.rsquared_adj:.3f}, respectively, indicating that the model now provides a better fit to the data.")
 ```
 
-It is evident that removing the outlier observations had a significant impact on the estimated coefficients. Notably, the p-values for the INDUS and CHAS variables decreased from 0.525 and 0.255 to 0.267 and 0.020, respectively, making CHAS statistically significant in the revised model. Additionally, both the R-squared and Adjusted R-squared values increased, indicating that the model now provides a better fit to the data.
+### Normality of Residuals
+
+We will test the normality of residuals for the improved model (without outliers) using the Kolmogorov-Smirnov (KS) test. The KS test compares the empirical distribution of standardized residuals to a standard normal distribution. The null hypothesis is that the residuals are normally distributed. \autoref{tbl:ks-test} presents the test results.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from scipy import stats
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without outliers
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_with_const = sm.add_constant(X_clean)
+
+# Run OLS regression without outliers
+model_clean = sm.OLS(y_clean, X_clean_with_const).fit()
+
+# Get standardized residuals from both models
+residuals_original = np.array(model_original.resid)
+standardized_residuals_original = residuals_original / np.sqrt(model_original.mse_resid)
+
+residuals_clean = np.array(model_clean.resid)
+standardized_residuals_clean = residuals_clean / np.sqrt(model_clean.mse_resid)
+
+# Perform Kolmogorov-Smirnov test for normality for both models
+# H0: residuals are normally distributed
+# H1: residuals are not normally distributed
+ks_statistic_original, ks_pvalue_original = stats.kstest(standardized_residuals_original, 'norm')
+ks_statistic_clean, ks_pvalue_clean = stats.kstest(standardized_residuals_clean, 'norm')
+
+# Display results as a LaTeX table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Kolmogorov-Smirnov Test for Residual Normality}")
+print("\\label{tbl:ks-test}")
+print("\\begin{tabular}{lcccc}")
+print("\\toprule")
+print("Model & Test & Statistic & p-value \\\\")
+print("\\midrule")
+print(f"With Outliers & Kolmogorov-Smirnov & {ks_statistic_original:.4f} & {ks_pvalue_original:.6f} \\\\")
+print(f"Without Outliers & Kolmogorov-Smirnov & {ks_statistic_clean:.4f} & {ks_pvalue_clean:.6f} \\\\")
+print("\\midrule")
+print("\\multicolumn{4}{l}{\\textit{Note: $H_0$: Residuals are normally distributed.}} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+```
+
+According to \autoref{tbl:ks-test}, the Kolmogorov-Smirnov test for the model with outliers yields a p-value of 0.002630, which is less than 0.05. This leads us to reject the null hypothesis that the residuals are normally distributed at the 5\% significance level. The test statistic of 0.0927 indicates a substantial deviation from normality. In contrast, the model without outliers produces a p-value of 0.204940, which exceeds 0.05, leading us to fail to reject the null hypothesis. The test statistic of 0.0562 is notably smaller, suggesting that the residuals from the improved model are much closer to a normal distribution.
+
+```{python}
+#| echo: false
+#| fig-width: 12
+#| fig-height: 5
+#| fig-cap: "Q-Q Plots for Residual Normality"
+#| label: fig-qq-plot
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from scipy import stats
+
+plt.rcParams['figure.dpi'] = 300
+plt.rcParams['font.size'] = 10
+
+# Load and clean the data (same as before)
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without outliers
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_with_const = sm.add_constant(X_clean)
+
+# Run OLS regression without outliers
+model_clean = sm.OLS(y_clean, X_clean_with_const).fit()
+
+# Get standardized residuals from both models
+residuals_original = np.array(model_original.resid)
+standardized_residuals_original = residuals_original / np.sqrt(model_original.mse_resid)
+
+residuals_clean = np.array(model_clean.resid)
+standardized_residuals_clean = residuals_clean / np.sqrt(model_clean.mse_resid)
+
+# Create two-panel Q-Q plot
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+# Panel 1: Model with outliers
+stats.probplot(standardized_residuals_original, dist="norm", plot=ax1)
+ax1.set_xlabel('Theoretical Quantiles', fontsize=11, fontweight='bold')
+ax1.set_ylabel('Sample Quantiles (Standardized Residuals)', fontsize=11, fontweight='bold')
+ax1.set_title('(a) Model with Outliers', fontsize=12, fontweight='bold', pad=10)
+ax1.grid(True, alpha=0.3, linestyle='--')
+
+# Add reference line for perfect normality
+xlim1 = ax1.get_xlim()
+ylim1 = ax1.get_ylim()
+lims1 = [min(xlim1[0], ylim1[0]), max(xlim1[1], ylim1[1])]
+ax1.plot(lims1, lims1, 'r--', linewidth=1.5, alpha=0.7, label='Perfect normality line')
+ax1.set_xlim(xlim1)
+ax1.set_ylim(ylim1)
+ax1.legend(loc='best', frameon=True, fancybox=True, shadow=True, fontsize=9)
+
+# Panel 2: Model without outliers
+stats.probplot(standardized_residuals_clean, dist="norm", plot=ax2)
+ax2.set_xlabel('Theoretical Quantiles', fontsize=11, fontweight='bold')
+ax2.set_ylabel('Sample Quantiles (Standardized Residuals)', fontsize=11, fontweight='bold')
+ax2.set_title('(b) Model without Outliers', fontsize=12, fontweight='bold', pad=10)
+ax2.grid(True, alpha=0.3, linestyle='--')
+
+# Add reference line for perfect normality
+xlim2 = ax2.get_xlim()
+ylim2 = ax2.get_ylim()
+lims2 = [min(xlim2[0], ylim2[0]), max(xlim2[1], ylim2[1])]
+ax2.plot(lims2, lims2, 'r--', linewidth=1.5, alpha=0.7, label='Perfect normality line')
+ax2.set_xlim(xlim2)
+ax2.set_ylim(ylim2)
+ax2.legend(loc='best', frameon=True, fancybox=True, shadow=True, fontsize=9)
+
+plt.tight_layout()
+plt.show()
+```
+
+\autoref{fig-qq-plot} displays Q-Q (quantile-quantile) plots of the standardized residuals against theoretical quantiles from a standard normal distribution for both models. Panel (a) shows the model with outliers, and panel (b) shows the model without outliers. If the residuals are normally distributed, the points should fall approximately along the red diagonal line. Deviations from this line indicate departures from normality: points above the line suggest heavier tails than a normal distribution, while points below suggest lighter tails. Systematic curvature indicates skewness in the residual distribution.
+
+The Q-Q plots provide visual confirmation of the KS test findings. In panel (a), the model with outliers shows significant deviations from the normality line, particularly in the upper tail where several points curve sharply upward, reaching sample quantiles as high as 5. This pattern indicates a heavy upper tail and positive skewness, consistent with the presence of outliers that pull the distribution away from normality. The lower tail also shows some deviation, with points falling slightly below the reference line.
+
+Panel (b) demonstrates a marked improvement. The points follow the normality line much more closely across the entire range. While there is still a slight upward curve in the upper tail, the deviation is substantially reduced, with the highest sample quantile around 3.5 compared to 5 in panel (a). The overall pattern suggests that removing the influential observations has successfully improved the normality of the residuals.
+
+Together, both the formal statistical test and the visual diagnostic confirm that the model without outliers exhibits residuals that are much closer to a normal distribution, supporting the validity of the improved model for statistical inference.
+
+## Conclusion
+
+This analysis has identified several key determinants of housing prices in the Boston area using a multiple regression framework. Our final model, after addressing diagnostic concerns, provides a robust understanding of the factors influencing median housing values. \autoref{tbl:standardized-betas} presents the standardized beta coefficients for the final model (without outliers), which allow us to compare the relative importance of each variable in explaining housing price variability.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without outliers
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+
+# Standardize X and y for model with outliers
+X_standardized_original = (X - X.mean()) / X.std()
+y_standardized_original = (y - y.mean()) / y.std()
+
+# Standardize X and y for model without outliers
+X_standardized_clean = (X_clean - X_clean.mean()) / X_clean.std()
+y_standardized_clean = (y_clean - y_clean.mean()) / y_clean.std()
+
+# Run OLS on standardized data for both models
+model_standardized_original = sm.OLS(y_standardized_original, X_standardized_original).fit()
+model_standardized_clean = sm.OLS(y_standardized_clean, X_standardized_clean).fit()
+
+# Get standardized betas for both models
+std_betas_original = model_standardized_original.params
+std_betas_clean = model_standardized_clean.params
+
+# Sort by absolute value of clean model for comparison
+std_betas_clean_sorted = std_betas_clean.reindex(std_betas_clean.abs().sort_values(ascending=False).index)
+
+# Display comparison table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Standardized Beta Coefficients: Comparison of Models}")
+print("\\label{tbl:standardized-betas}")
+print("\\begin{tabular}{lcccc}")
+print("\\toprule")
+print("Variable & \\multicolumn{2}{c}{With Outliers} & \\multicolumn{2}{c}{Without Outliers} \\\\")
+print("\\cmidrule(lr){2-3} \\cmidrule(lr){4-5}")
+print(" & $\\beta$ & Rank & $\\beta$ & Rank \\\\")
+print("\\midrule")
+
+# Get ranks for original model
+ranks_original = std_betas_original.abs().rank(ascending=False, method='min').astype(int)
+
+for var in std_betas_clean_sorted.index:
+    beta_orig = std_betas_original[var]
+    beta_clean = std_betas_clean_sorted[var]
+    rank_orig = ranks_original[var]
+    rank_clean = std_betas_clean_sorted.abs().rank(ascending=False, method='min')[var].astype(int)
+    print(f"{var} & {beta_orig:.4f} & {rank_orig} & {beta_clean:.4f} & {rank_clean} \\\\")
+
+print("\\midrule")
+print("\\multicolumn{5}{l}{\\textit{Note: Larger $|\\beta|$ indicates greater relative importance.}} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+```
+
+The standardized beta coefficients allow us to compare the relative impact of each variable on housing prices, controlling for differences in scale. The most significant predictors of housing prices include the average number of rooms per dwelling (RM), which has a strong positive effect, and the percentage of lower status population (LSTAT), which exhibits a substantial negative relationship with housing prices. Other important factors include crime rate (CRIM), nitric oxides concentration (NOX), distance to employment centers (DIS), pupil-teacher ratio (PTRATIO), and property tax rate (TAX), all of which are statistically significant and economically meaningful.
+
+We encountered several econometric challenges during our analysis. Multicollinearity was present, particularly between TAX and RAD, but following Wooldridge (2016), we retained both variables since they are theoretically relevant and statistically significant. The Breusch-Pagan test indicated homoscedasticity, suggesting that our standard errors are valid. However, we identified 27 influential observations using Cook's Distance, and removing these outliers significantly improved our model. In the revised model, the CHAS variable (proximity to Charles River) became statistically significant, highlighting the importance of location amenities in housing valuation. Furthermore, several coefficient estimates changed substantially, with some variables showing percentage changes exceeding 20\%, indicating that the outliers were indeed distorting our estimates. The R-squared also increased from 0.801 to 0.850, though this metric is not the primary concern of our analysis, as our focus is on understanding the relationships between variables rather than maximizing predictive power.
+
+The diagnostic tests confirm that our final model satisfies the key OLS assumptions. The residuals are homoscedastic, and after removing outliers, they approximate a normal distribution, as confirmed by both the Kolmogorov-Smirnov test and Q-Q plots. These improvements validate the use of our model for statistical inference and economic interpretation.
+
+Our findings have practical implications for understanding housing markets. The strong negative relationship between housing prices and crime rates, pollution levels, and lower socioeconomic status suggests that neighborhood characteristics are crucial determinants of property values. Conversely, factors such as larger homes, better school quality (lower pupil-teacher ratios), and proximity to employment centers are associated with higher housing prices, consistent with economic theory.
+
+Several limitations should be acknowledged. The data is from 1978, and housing market dynamics may have changed significantly since then. Additionally, we lack spatial identifiers, which prevented us from conducting formal spatial autocorrelation tests. Future research could incorporate spatial econometric methods and more recent data to provide updated insights into the determinants of housing prices in the Boston area.
