@@ -1,0 +1,752 @@
+---
+title: "Determinants of Housing Prices"
+subtitle: "A Regression Analysis of Boston Real Estate"
+author: "Georgios Karagiannidis"
+date: "2026-01-16"
+format:
+  revealjs:
+    theme: moon
+    transition: slide
+    slide-number: true
+    preview-links: auto
+    smaller: true
+    scrollable: true
+    fig-align: center
+    css: presentation-style.css
+---
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+## Why Housing Prices Matter {.center}
+
+::: {.incremental}
+- **Economic indicator**: Reflects health of local and national economies
+- **Social barometer**: Indicates community conditions
+- **Policy relevance**: Essential for policymakers, urban planners, investors
+- **Personal wealth**: Housing is often the largest asset for households
+:::
+
+## Boston as a Case Study
+
+- One of the oldest and most economically significant U.S. cities
+- Complex housing market with diverse influencing factors:
+  - Historical development patterns
+  - Proximity to employment centers
+  - Environmental quality
+  - Neighborhood characteristics
+- Classic dataset from Harrison & Rubinfeld (1978)
+
+## Research Objectives
+
+::: {.columns}
+::: {.column width="50%"}
+**Goals**
+
+- Identify key determinants of housing prices
+- Quantify relationships using econometrics
+- Provide robust estimates for inference
+:::
+
+::: {.column width="50%"}
+**Challenges Addressed**
+
+- Multicollinearity
+- Heteroscedasticity
+- Influential observations
+- Residual normality
+:::
+:::
+
+## Dataset Overview
+
+| Attribute | Value |
+|:----------|:------|
+| **Source** | Boston Housing Dataset (Harrison & Rubinfeld, 1978) |
+| **Original sample** | 506 census tracts, 14 variables |
+| **Missing values removed** | 13 rows |
+| **Capped values removed** | 16 rows (MEDV = 50) |
+| **Final sample** | 382 observations |
+
+## Variables in the Model
+
+::: {.columns}
+::: {.column width="50%"}
+**Dependent Variable**
+
+- MEDV: Median home value ($1000s)
+
+**Neighborhood**
+
+- CRIM: Crime rate
+- ZN: Residential zoning
+- INDUS: Non-retail business
+- CHAS: Charles River proximity
+- LSTAT: Lower status population
+
+**Environmental**
+
+- NOX: Nitric oxide concentration
+:::
+
+::: {.column width="50%"}
+**Property**
+
+- RM: Average rooms per dwelling
+- AGE: Pre-1940 construction
+
+**Location & Services**
+
+- DIS: Distance to employment
+- RAD: Highway accessibility
+- TAX: Property tax rate
+- PTRATIO: Pupil-teacher ratio
+
+**Demographics**
+
+- B: African American proportion
+:::
+:::
+
+## Correlation Matrix
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import json
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Calculate correlation matrix
+correlation_matrix = clean_data.corr()
+
+# Create lower triangle mask
+mask = np.triu(np.ones_like(correlation_matrix, dtype=bool), k=1)
+masked_corr = correlation_matrix.copy()
+masked_corr[mask] = np.nan
+
+# Prepare data for Plotly
+z_data = masked_corr.values.tolist()
+x_labels = correlation_matrix.columns.tolist()
+y_labels = correlation_matrix.columns.tolist()
+
+# Create annotations with proper colors
+annotations = []
+for i, row in enumerate(masked_corr.values):
+    for j, val in enumerate(row):
+        if not np.isnan(val):
+            text_color = '#ffffff' if abs(val) > 0.4 else '#333333'
+            annotations.append({
+                'x': x_labels[j], 
+                'y': y_labels[i],
+                'text': f'{val:.2f}',
+                'showarrow': False,
+                'font': {'color': text_color, 'size': 9}
+            })
+
+# Custom colorscale - teal to coral
+custom_colorscale = [
+    [0.0, '#2d5a7b'],    # Dark teal (negative)
+    [0.25, '#5d8aa8'],   # Medium teal
+    [0.5, '#f5f5f5'],    # Near white (zero)
+    [0.75, '#e8927c'],   # Medium coral
+    [1.0, '#c44536']     # Dark coral (positive)
+]
+
+# Output JavaScript/HTML for Plotly
+print(f"""
+<div id="correlation-heatmap" style="width:100%; display:flex; justify-content:center;"></div>
+<script>
+var data = [{{
+    z: {json.dumps(z_data)},
+    x: {json.dumps(x_labels)},
+    y: {json.dumps(y_labels)},
+    type: 'heatmap',
+    colorscale: {json.dumps(custom_colorscale)},
+    zmid: 0,
+    zmin: -1,
+    zmax: 1,
+    showscale: true,
+    colorbar: {{
+        title: {{text: 'Correlation', font: {{color: '#ffffff'}}}},
+        tickfont: {{color: '#ffffff'}},
+        thickness: 15,
+        len: 0.7
+    }},
+    hovertemplate: '<b>%{{y}}</b> vs <b>%{{x}}</b><br>r = %{{z:.2f}}<extra></extra>'
+}}];
+
+var layout = {{
+    title: {{text: '', font: {{size: 16, color: '#ffffff', family: 'Arial'}}}},
+    xaxis: {{
+        side: 'bottom', 
+        tickangle: -45, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        showgrid: false,
+        titlefont: {{color: '#ffffff'}}
+    }},
+    yaxis: {{
+        autorange: 'reversed', 
+        tickfont: {{color: '#ffffff', size: 11}},
+        showgrid: false,
+        titlefont: {{color: '#ffffff'}}
+    }},
+    width: 900,
+    height: 520,
+    margin: {{l: 90, r: 90, t: 30, b: 110}},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {{color: '#ffffff'}},
+    annotations: {json.dumps(annotations)}
+}};
+
+Plotly.newPlot('correlation-heatmap', data, layout, {{responsive: true, displayModeBar: false}});
+</script>
+""")
+```
+
+## OLS Regression Framework
+
+**Model Specification:**
+
+::: {style="color: #ffffff;"}
+$$MEDV = \beta_0 + \beta_1 CRIM + \beta_2 ZN + ... + \beta_{13} LSTAT + \varepsilon$$
+:::
+
+**Estimation Method:** Ordinary Least Squares (OLS)
+
+**Diagnostic Tests:**
+
+| Test | Purpose |
+|:-----|:--------|
+| Variance Inflation Factor (VIF) | Multicollinearity |
+| Breusch-Pagan | Heteroscedasticity |
+| Cook's Distance | Influential observations |
+| Kolmogorov-Smirnov | Residual normality |
+
+## Main Results: Significant Variables
+
+::: {.columns}
+::: {.column width="50%"}
+**Positive Effects**
+
+- **RM** (Rooms): More rooms → Higher prices
+- **CHAS** (River): Proximity → Higher prices
+- **B**: Higher proportion → Higher prices
+:::
+
+::: {.column width="50%"}
+**Negative Effects**
+
+- **LSTAT**: Lower status → Lower prices
+- **CRIM**: Crime → Lower prices
+- **NOX**: Pollution → Lower prices
+- **DIS**: Distance → Lower prices
+- **PTRATIO**: Larger classes → Lower prices
+- **TAX**: Higher taxes → Lower prices
+:::
+:::
+
+## Standardized Beta Coefficients
+
+```{python}
+#| echo: false
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from IPython.display import Markdown
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance and remove outliers
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+threshold = 4 / len(y)
+influential_idx = np.where(cooks_d > threshold)[0]
+
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+
+# Standardize for final model
+X_std = (X_clean - X_clean.mean()) / X_clean.std()
+y_std = (y_clean - y_clean.mean()) / y_clean.std()
+model_std = sm.OLS(y_std, X_std).fit()
+
+# Get and sort standardized betas
+std_betas = model_std.params
+std_betas_sorted = std_betas.reindex(std_betas.abs().sort_values(ascending=False).index)
+
+# Create markdown table
+table = "| Rank | Variable | Standardized β | Interpretation |\n"
+table += "|:----:|:---------|:--------------:|:---------------|\n"
+
+interpretations = {
+    'LSTAT': 'Strong negative',
+    'RM': 'Strong positive',
+    'DIS': 'Moderate negative',
+    'PTRATIO': 'Moderate negative',
+    'NOX': 'Moderate negative',
+    'CRIM': 'Moderate negative',
+    'B': 'Moderate positive',
+    'TAX': 'Weak negative',
+    'RAD': 'Weak positive',
+    'ZN': 'Weak positive',
+    'CHAS': 'Weak positive',
+    'AGE': 'Weak negative',
+    'INDUS': 'Weak negative'
+}
+
+for rank, (var, beta) in enumerate(std_betas_sorted.items(), 1):
+    interp = interpretations.get(var, '')
+    table += f"| {rank} | {var} | {beta:.4f} | {interp} |\n"
+
+Markdown(table)
+```
+
+## Residual Plot: Testing Heteroscedasticity
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+import json
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+model = sm.OLS(y, X_with_const).fit()
+
+fitted_values = np.array(model.fittedvalues).tolist()
+residuals = np.array(model.resid)
+standardized_residuals = (residuals / np.sqrt(model.mse_resid)).tolist()
+
+# Create hover text
+hover_text = [f'Fitted: {f:.2f}<br>Residual: {r:.2f}' for f, r in zip(fitted_values, standardized_residuals)]
+
+# Custom colorscale - teal to coral
+custom_colorscale = [
+    [0.0, '#2d5a7b'],
+    [0.5, '#88c4d4'],
+    [1.0, '#c44536']
+]
+
+print(f"""
+<div id="residual-plot" style="width:100%; display:flex; justify-content:center;"></div>
+<script>
+var trace = {{
+    x: {json.dumps(fitted_values)},
+    y: {json.dumps(standardized_residuals)},
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {{
+        size: 8,
+        color: {json.dumps(standardized_residuals)},
+        colorscale: [
+            [0.0, '#2d5a7b'],
+            [0.5, '#88c4d4'],
+            [1.0, '#c44536']
+        ],
+        showscale: true,
+        colorbar: {{
+            title: {{text: 'Residual', font: {{color: '#ffffff'}}}},
+            tickfont: {{color: '#ffffff'}},
+            thickness: 12,
+            len: 0.6
+        }},
+        line: {{width: 1, color: 'rgba(255,255,255,0.5)'}}
+    }},
+    text: {json.dumps(hover_text)},
+    hovertemplate: '%{{text}}<extra></extra>'
+}};
+
+var zeroLine = {{
+    x: [{min(fitted_values)}, {max(fitted_values)}],
+    y: [0, 0],
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Zero line',
+    line: {{color: '#4ecdc4', width: 2.5, dash: 'dash'}},
+    showlegend: true
+}};
+
+var upperLine = {{
+    x: [{min(fitted_values)}, {max(fitted_values)}],
+    y: [2, 2],
+    mode: 'lines',
+    type: 'scatter',
+    name: '±2σ bounds',
+    line: {{color: '#ffe66d', width: 1.5, dash: 'dot'}},
+    showlegend: true
+}};
+
+var lowerLine = {{
+    x: [{min(fitted_values)}, {max(fitted_values)}],
+    y: [-2, -2],
+    mode: 'lines',
+    type: 'scatter',
+    line: {{color: '#ffe66d', width: 1.5, dash: 'dot'}},
+    showlegend: false
+}};
+
+var layout = {{
+    title: {{text: '', font: {{size: 14, color: '#ffffff', family: 'Arial'}}}},
+    xaxis: {{
+        title: {{text: 'Fitted Values', font: {{color: '#ffffff', size: 13}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    yaxis: {{
+        title: {{text: 'Standardized Residuals', font: {{color: '#ffffff', size: 13}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    width: 900,
+    height: 480,
+    margin: {{l: 80, r: 90, t: 30, b: 70}},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {{color: '#ffffff'}},
+    showlegend: true,
+    legend: {{font: {{color: '#ffffff', size: 11}}, x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0.3)'}}
+}};
+
+Plotly.newPlot('residual-plot', [trace, zeroLine, upperLine, lowerLine], layout, {{responsive: true, displayModeBar: false}});
+</script>
+""")
+```
+
+## Multicollinearity: VIF Results
+
+| Variable | VIF | Concern Level |
+|:---------|----:|:--------------|
+| PTRATIO | 94.37 | High |
+| RM | 91.79 | High |
+| NOX | 77.59 | High |
+| TAX | 57.59 | High |
+| RAD | 56.17 | High |
+| DIS | 13.90 | Moderate |
+
+**Decision:** Retained all variables following Wooldridge (2016)
+
+- Both TAX and RAD are theoretically relevant
+- Both are statistically significant
+- Dropping would introduce omitted variable bias
+
+## Outliers: Cook's Distance Analysis
+
+::: {.columns}
+::: {.column width="50%"}
+**Summary Statistics**
+
+| Metric | Value |
+|:-------|------:|
+| Total observations | 382 |
+| Threshold (4/n) | 0.0105 |
+| Influential observations | 27 |
+| Percentage | 7.1% |
+:::
+
+::: {.column width="50%"}
+**Decision**
+
+- Remove 27 influential observations
+- These disproportionately affect estimates
+- Improves model robustness
+- Sample reduced to 355 observations
+:::
+:::
+
+## Impact of Removing Outliers
+
+| Aspect | With Outliers | Without Outliers | Change |
+|:-------|:-------------:|:----------------:|:------:|
+| Observations | 382 | 355 | -27 |
+| R-squared | 0.801 | 0.850 | +0.049 |
+| CHAS p-value | 0.074 | 0.033 | Significant! |
+| LSTAT coefficient | -0.5187 | -0.4989 | -3.8% |
+| RM coefficient | 4.0291 | 4.3655 | +8.3% |
+
+**Key Finding:** CHAS (Charles River proximity) becomes statistically significant after removing outliers
+
+## Q-Q Plots: Normality Comparison
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from scipy import stats
+import json
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Get outliers
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+threshold = 4 / len(y)
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Model without outliers
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_const = sm.add_constant(X_clean)
+model_clean = sm.OLS(y_clean, X_clean_const).fit()
+
+# Standardized residuals
+std_resid_orig = np.array(model_original.resid) / np.sqrt(model_original.mse_resid)
+std_resid_clean = np.array(model_clean.resid) / np.sqrt(model_clean.mse_resid)
+
+# Calculate Q-Q plot data for both models
+(osm_orig, osr_orig), (slope_orig, intercept_orig, r_orig) = stats.probplot(std_resid_orig, dist="norm")
+(osm_clean, osr_clean), (slope_clean, intercept_clean, r_clean) = stats.probplot(std_resid_clean, dist="norm")
+
+# Perfect normality line data
+x_range_orig = [min(osm_orig), max(osm_orig)]
+y_line_orig = [slope_orig * x + intercept_orig for x in x_range_orig]
+x_range_clean = [min(osm_clean), max(osm_clean)]
+y_line_clean = [slope_clean * x + intercept_clean for x in x_range_clean]
+
+print(f"""
+<div style="display: flex; gap: 30px; justify-content: center; align-items: center;">
+  <div id="qq-plot-orig"></div>
+  <div id="qq-plot-clean"></div>
+</div>
+<script>
+// Q-Q Plot with outliers - coral/red theme
+var trace1_orig = {{
+    x: {json.dumps(osm_orig.tolist())},
+    y: {json.dumps(osr_orig.tolist())},
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {{
+        size: 6, 
+        color: '#c44536',
+        line: {{width: 1, color: 'rgba(255,255,255,0.3)'}}
+    }}
+}};
+
+var line1_orig = {{
+    x: {json.dumps(x_range_orig)},
+    y: {json.dumps(y_line_orig)},
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Theoretical',
+    line: {{color: '#ffe66d', width: 2.5, dash: 'dash'}},
+    showlegend: false
+}};
+
+var layout1 = {{
+    title: {{
+        text: '(a) With Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.003 (Reject H₀)</span>', 
+        font: {{size: 16, color: '#ffffff', family: 'Arial'}}
+    }},
+    xaxis: {{
+        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    yaxis: {{
+        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    width: 420,
+    height: 420,
+    margin: {{l: 70, r: 25, t: 70, b: 60}},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {{color: '#ffffff'}},
+    showlegend: false
+}};
+
+Plotly.newPlot('qq-plot-orig', [trace1_orig, line1_orig], layout1, {{responsive: true, displayModeBar: false}});
+
+// Q-Q Plot without outliers - teal/green theme
+var trace1_clean = {{
+    x: {json.dumps(osm_clean.tolist())},
+    y: {json.dumps(osr_clean.tolist())},
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {{
+        size: 6, 
+        color: '#4ecdc4',
+        line: {{width: 1, color: 'rgba(255,255,255,0.3)'}}
+    }}
+}};
+
+var line1_clean = {{
+    x: {json.dumps(x_range_clean)},
+    y: {json.dumps(y_line_clean)},
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Theoretical',
+    line: {{color: '#ffe66d', width: 2.5, dash: 'dash'}},
+    showlegend: false
+}};
+
+var layout2 = {{
+    title: {{
+        text: '(b) Without Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.205 (Fail to Reject)</span>', 
+        font: {{size: 16, color: '#ffffff', family: 'Arial'}}
+    }},
+    xaxis: {{
+        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    yaxis: {{
+        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
+        tickfont: {{color: '#ffffff', size: 11}},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    }},
+    width: 420,
+    height: 420,
+    margin: {{l: 70, r: 25, t: 70, b: 60}},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {{color: '#ffffff'}},
+    showlegend: false
+}};
+
+Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {{responsive: true, displayModeBar: false}});
+</script>
+""")
+```
+
+## Normality Test Results
+
+| Model | KS Statistic | p-value | Conclusion |
+|:------|:------------:|:-------:|:-----------|
+| With Outliers | 0.0631 | 0.0026 | ❌ Reject H₀ (not normal) |
+| Without Outliers | 0.0404 | 0.2049 | ✓ Fail to reject H₀ |
+
+**Interpretation:**
+
+- After removing outliers, residuals approximate normal distribution
+- OLS inference is valid for the improved model
+- Standard errors and confidence intervals are reliable
+
+## Key Determinants Identified
+
+::: {.columns}
+::: {.column width="50%"}
+**Most Important (|β| > 0.3)**
+
+1. 🏠 **LSTAT** (-0.54): Lower status population
+2. 🚪 **RM** (+0.35): Average rooms
+
+**Moderately Important (|β| 0.1-0.3)**
+
+3. 📍 DIS (-0.22): Distance to employment
+4. 📚 PTRATIO (-0.20): Pupil-teacher ratio
+5. 🏭 NOX (-0.16): Pollution
+6. 🚔 CRIM (-0.11): Crime rate
+:::
+
+::: {.column width="50%"}
+**Less Important (|β| < 0.1)**
+
+7. 👥 B (+0.07)
+8. 💰 TAX (-0.07)
+9. 🛣️ RAD (+0.05)
+10. 🏗️ ZN (+0.04)
+11. 🌊 CHAS (+0.04)
+12. 🏚️ AGE (-0.02)
+13. 🏭 INDUS (-0.01)
+:::
+:::
+
+## Main Takeaways
+
+::: {.incremental}
+1. **Robust model specification matters** — Removing outliers significantly improved results
+
+2. **Neighborhood characteristics are crucial** — LSTAT is the strongest predictor
+
+3. **Property size matters** — More rooms = higher prices
+
+4. **Environmental quality affects values** — Pollution has negative impact
+
+5. **Location amenities become significant** after proper model specification (CHAS)
+
+6. **Final model satisfies OLS assumptions** — Valid for inference
+:::
+
+## Limitations & Future Research
+
+::: {.columns}
+::: {.column width="50%"}
+**Limitations**
+
+- Data from 1978 — market dynamics changed
+- No spatial identifiers for formal tests
+- Focus on relationships, not prediction
+- Cross-sectional data only
+:::
+
+::: {.column width="50%"}
+**Future Directions**
+
+- Spatial econometric methods
+- More recent data
+- Non-linear relationships
+- Interaction effects
+- Machine learning comparison
+:::
+:::
+
+## Thank You! {.center}
+
+### Questions?
+
+<br>
+
+**Contact:** Georgios Karagiannidis
+
+**Data Source:** Harrison, D. and Rubinfeld, D.L. (1978)
+
+**Tools:** Python, Quarto, statsmodels

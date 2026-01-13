@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="presentation_files/libs/clipboard/clipboard.min.js"></script>
+<script src="presentation_files/libs/quarto-html/tabby.min.js"></script>
+<script src="presentation_files/libs/quarto-html/popper.min.js"></script>
+<script src="presentation_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="presentation_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="presentation_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="presentation_files/libs/quarto-html/quarto-syntax-highlighting-dark-b758ccaa5987ceb1b75504551e579abf.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.8.26">
+
+  <meta name="author" content="Georgios Karagiannidis">
+  <meta name="dcterms.date" content="2026-01-16">
+  <title>Determinants of Housing Prices</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="presentation_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="presentation_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="presentation_files/libs/revealjs/dist/theme/quarto-06e768f098560084c2d7120de8ad04fb.css">
+  <link rel="stylesheet" href="presentation-style.css">
+  <link href="presentation_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="presentation_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="presentation_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="presentation_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-dark">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Determinants of Housing Prices</h1>
+  <p class="subtitle">A Regression Analysis of Boston Real Estate</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Georgios Karagiannidis 
+</div>
+</div>
+</div>
+
+  <p class="date">2026-01-16</p>
+</section>
+<section class="slide level2">
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</section>
+<section id="why-housing-prices-matter" class="slide level2 center">
+<h2>Why Housing Prices Matter</h2>
+<ul>
+<li class="fragment"><strong>Economic indicator</strong>: Reflects health of local and national economies</li>
+<li class="fragment"><strong>Social barometer</strong>: Indicates community conditions</li>
+<li class="fragment"><strong>Policy relevance</strong>: Essential for policymakers, urban planners, investors</li>
+<li class="fragment"><strong>Personal wealth</strong>: Housing is often the largest asset for households</li>
+</ul>
+</section>
+<section id="boston-as-a-case-study" class="slide level2">
+<h2>Boston as a Case Study</h2>
+<ul>
+<li>One of the oldest and most economically significant U.S. cities</li>
+<li>Complex housing market with diverse influencing factors:
+<ul>
+<li>Historical development patterns</li>
+<li>Proximity to employment centers</li>
+<li>Environmental quality</li>
+<li>Neighborhood characteristics</li>
+</ul></li>
+<li>Classic dataset from Harrison &amp; Rubinfeld (1978)</li>
+</ul>
+</section>
+<section id="research-objectives" class="slide level2">
+<h2>Research Objectives</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Goals</strong></p>
+<ul>
+<li>Identify key determinants of housing prices</li>
+<li>Quantify relationships using econometrics</li>
+<li>Provide robust estimates for inference</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Challenges Addressed</strong></p>
+<ul>
+<li>Multicollinearity</li>
+<li>Heteroscedasticity</li>
+<li>Influential observations</li>
+<li>Residual normality</li>
+</ul>
+</div></div>
+</section>
+<section id="dataset-overview" class="slide level2">
+<h2>Dataset Overview</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Source</strong></td>
+<td style="text-align: left;">Boston Housing Dataset (Harrison &amp; Rubinfeld, 1978)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Original sample</strong></td>
+<td style="text-align: left;">506 census tracts, 14 variables</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Missing values removed</strong></td>
+<td style="text-align: left;">13 rows</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Capped values removed</strong></td>
+<td style="text-align: left;">16 rows (MEDV = 50)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Final sample</strong></td>
+<td style="text-align: left;">382 observations</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="variables-in-the-model" class="slide level2">
+<h2>Variables in the Model</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Dependent Variable</strong></p>
+<ul>
+<li>MEDV: Median home value ($1000s)</li>
+</ul>
+<p><strong>Neighborhood</strong></p>
+<ul>
+<li>CRIM: Crime rate</li>
+<li>ZN: Residential zoning</li>
+<li>INDUS: Non-retail business</li>
+<li>CHAS: Charles River proximity</li>
+<li>LSTAT: Lower status population</li>
+</ul>
+<p><strong>Environmental</strong></p>
+<ul>
+<li>NOX: Nitric oxide concentration</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Property</strong></p>
+<ul>
+<li>RM: Average rooms per dwelling</li>
+<li>AGE: Pre-1940 construction</li>
+</ul>
+<p><strong>Location &amp; Services</strong></p>
+<ul>
+<li>DIS: Distance to employment</li>
+<li>RAD: Highway accessibility</li>
+<li>TAX: Property tax rate</li>
+<li>PTRATIO: Pupil-teacher ratio</li>
+</ul>
+<p><strong>Demographics</strong></p>
+<ul>
+<li>B: African American proportion</li>
+</ul>
+</div></div>
+</section>
+<section id="correlation-matrix" class="slide level2">
+<h2>Correlation Matrix</h2>
+<div id="correlation-heatmap" style="width:100%; display:flex; justify-content:center;">
+
+</div>
+<script>
+var data = [{
+    z: [[1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [-0.185437664680875, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [0.3922340880002188, -0.5104334451849089, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [-0.05935249693347033, -0.053725615895012985, 0.03400277453012698, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [0.4159361872301553, -0.509110422066173, 0.7646136753986733, 0.07504860609028888, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [-0.2283484195498034, 0.33237245326287007, -0.4211184469864523, 0.0700858029981613, -0.3395221266600319, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [0.3420639601051652, -0.5590803518327343, 0.6364097928032272, 0.06770569620154153, 0.7282928676334137, -0.27803153832316363, 1.0, NaN, NaN, NaN, NaN, NaN, NaN, NaN], [-0.36696858998957854, 0.6554369909953338, -0.6985449621597143, -0.08181220559724273, -0.7660623369826371, 0.2628375110615268, -0.7489361971747529, 1.0, NaN, NaN, NaN, NaN, NaN, NaN], [0.608869577169604, -0.29225047481592026, 0.5937152806116314, -0.005373502858427084, 0.629553407577848, -0.22970576377152518, 0.4410430671018045, -0.47507542028486166, 1.0, NaN, NaN, NaN, NaN, NaN], [0.5601364178721018, -0.2897359292749746, 0.732218027614488, -0.04981506942815561, 0.679634655761447, -0.3153337772366884, 0.49931746190223547, -0.5277704109355139, 0.8988791460032938, 1.0, NaN, NaN, NaN, NaN], [0.26201394764761193, -0.40902262828718156, 0.3983384942316778, -0.1003515193739714, 0.21126221853127425, -0.32105739772334496, 0.27229755308768844, -0.24695111431466826, 0.4339269197275274, 0.43707828945680405, 1.0, NaN, NaN, NaN], [-0.3855386999133032, 0.16861344845978318, -0.34917348855333835, 0.0653603013473415, -0.38696933954459634, 0.11366447435427562, -0.2861329929670491, 0.291269591414365, -0.44890271133646165, -0.4393688908904286, -0.1754849839791641, 1.0, NaN, NaN], [0.4665273490083799, -0.41600231948093797, 0.6232097138472911, 0.0019295105228472073, 0.6114482826643812, -0.6278668620649336, 0.6292292025143129, -0.5376136720571183, 0.5241507480631663, 0.586546858038367, 0.3715388747794736, -0.3825853110983466, 1.0, NaN], [-0.45822309240393355, 0.43505588860869465, -0.6174733751826633, 0.09463477804264238, -0.5556988779728527, 0.6964628592116082, -0.5147453144321709, 0.3918862063121213, -0.5024564425370085, -0.6037847514049042, -0.5327880021653573, 0.38316181723915005, -0.7713722394581091, 1.0]],
+    x: ["CRIM", "ZN", "INDUS", "CHAS", "NOX", "RM", "AGE", "DIS", "RAD", "TAX", "PTRATIO", "B", "LSTAT", "MEDV"],
+    y: ["CRIM", "ZN", "INDUS", "CHAS", "NOX", "RM", "AGE", "DIS", "RAD", "TAX", "PTRATIO", "B", "LSTAT", "MEDV"],
+    type: 'heatmap',
+    colorscale: [[0.0, "#2d5a7b"], [0.25, "#5d8aa8"], [0.5, "#f5f5f5"], [0.75, "#e8927c"], [1.0, "#c44536"]],
+    zmid: 0,
+    zmin: -1,
+    zmax: 1,
+    showscale: true,
+    colorbar: {
+        title: {text: 'Correlation', font: {color: '#ffffff'}},
+        tickfont: {color: '#ffffff'},
+        thickness: 15,
+        len: 0.7
+    },
+    hovertemplate: '<b>%{y}</b> vs <b>%{x}</b><br>r = %{z:.2f}<extra></extra>'
+}];
+
+var layout = {
+    title: {text: '', font: {size: 16, color: '#ffffff', family: 'Arial'}},
+    xaxis: {
+        side: 'bottom', 
+        tickangle: -45, 
+        tickfont: {color: '#ffffff', size: 11},
+        showgrid: false,
+        titlefont: {color: '#ffffff'}
+    },
+    yaxis: {
+        autorange: 'reversed', 
+        tickfont: {color: '#ffffff', size: 11},
+        showgrid: false,
+        titlefont: {color: '#ffffff'}
+    },
+    width: 900,
+    height: 520,
+    margin: {l: 90, r: 90, t: 30, b: 110},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {color: '#ffffff'},
+    annotations: [{"x": "CRIM", "y": "CRIM", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "ZN", "text": "-0.19", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "ZN", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "INDUS", "text": "0.39", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "INDUS", "text": "-0.51", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "INDUS", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "CHAS", "text": "-0.06", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "CHAS", "text": "-0.05", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "INDUS", "y": "CHAS", "text": "0.03", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "CHAS", "y": "CHAS", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "NOX", "text": "0.42", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "ZN", "y": "NOX", "text": "-0.51", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "NOX", "text": "0.76", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "NOX", "text": "0.08", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "NOX", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "RM", "text": "-0.23", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "RM", "text": "0.33", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "INDUS", "y": "RM", "text": "-0.42", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "RM", "text": "0.07", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "RM", "text": "-0.34", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RM", "y": "RM", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "AGE", "text": "0.34", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "AGE", "text": "-0.56", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "AGE", "text": "0.64", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "AGE", "text": "0.07", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "AGE", "text": "0.73", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "AGE", "text": "-0.28", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "AGE", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "DIS", "text": "-0.37", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "DIS", "text": "0.66", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "DIS", "text": "-0.70", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "DIS", "text": "-0.08", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "DIS", "text": "-0.77", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "DIS", "text": "0.26", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "DIS", "text": "-0.75", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "DIS", "y": "DIS", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "RAD", "text": "0.61", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "ZN", "y": "RAD", "text": "-0.29", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "INDUS", "y": "RAD", "text": "0.59", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "RAD", "text": "-0.01", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "RAD", "text": "0.63", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "RAD", "text": "-0.23", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "RAD", "text": "0.44", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "DIS", "y": "RAD", "text": "-0.48", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RAD", "y": "RAD", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "TAX", "text": "0.56", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "ZN", "y": "TAX", "text": "-0.29", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "INDUS", "y": "TAX", "text": "0.73", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "TAX", "text": "-0.05", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "TAX", "text": "0.68", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "TAX", "text": "-0.32", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "TAX", "text": "0.50", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "DIS", "y": "TAX", "text": "-0.53", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RAD", "y": "TAX", "text": "0.90", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "TAX", "y": "TAX", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "PTRATIO", "text": "0.26", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "PTRATIO", "text": "-0.41", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "PTRATIO", "text": "0.40", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "CHAS", "y": "PTRATIO", "text": "-0.10", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "PTRATIO", "text": "0.21", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RM", "y": "PTRATIO", "text": "-0.32", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "PTRATIO", "text": "0.27", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "DIS", "y": "PTRATIO", "text": "-0.25", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RAD", "y": "PTRATIO", "text": "0.43", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "TAX", "y": "PTRATIO", "text": "0.44", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "PTRATIO", "y": "PTRATIO", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "B", "text": "-0.39", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "ZN", "y": "B", "text": "0.17", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "INDUS", "y": "B", "text": "-0.35", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "CHAS", "y": "B", "text": "0.07", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "B", "text": "-0.39", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RM", "y": "B", "text": "0.11", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "AGE", "y": "B", "text": "-0.29", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "DIS", "y": "B", "text": "0.29", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RAD", "y": "B", "text": "-0.45", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "TAX", "y": "B", "text": "-0.44", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "PTRATIO", "y": "B", "text": "-0.18", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "B", "y": "B", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "LSTAT", "text": "0.47", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "ZN", "y": "LSTAT", "text": "-0.42", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "LSTAT", "text": "0.62", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "LSTAT", "text": "0.00", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "LSTAT", "text": "0.61", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "LSTAT", "text": "-0.63", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "AGE", "y": "LSTAT", "text": "0.63", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "DIS", "y": "LSTAT", "text": "-0.54", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RAD", "y": "LSTAT", "text": "0.52", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "TAX", "y": "LSTAT", "text": "0.59", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "PTRATIO", "y": "LSTAT", "text": "0.37", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "B", "y": "LSTAT", "text": "-0.38", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "LSTAT", "y": "LSTAT", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CRIM", "y": "MEDV", "text": "-0.46", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "ZN", "y": "MEDV", "text": "0.44", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "INDUS", "y": "MEDV", "text": "-0.62", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "CHAS", "y": "MEDV", "text": "0.09", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "NOX", "y": "MEDV", "text": "-0.56", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "RM", "y": "MEDV", "text": "0.70", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "AGE", "y": "MEDV", "text": "-0.51", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "DIS", "y": "MEDV", "text": "0.39", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "RAD", "y": "MEDV", "text": "-0.50", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "TAX", "y": "MEDV", "text": "-0.60", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "PTRATIO", "y": "MEDV", "text": "-0.53", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "B", "y": "MEDV", "text": "0.38", "showarrow": false, "font": {"color": "#333333", "size": 9}}, {"x": "LSTAT", "y": "MEDV", "text": "-0.77", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}, {"x": "MEDV", "y": "MEDV", "text": "1.00", "showarrow": false, "font": {"color": "#ffffff", "size": 9}}]
+};
+
+Plotly.newPlot('correlation-heatmap', data, layout, {responsive: true, displayModeBar: false});
+</script>
+</section>
+<section id="ols-regression-framework" class="slide level2">
+<h2>OLS Regression Framework</h2>
+<p><strong>Model Specification:</strong></p>
+<div style="color: #ffffff;">
+<p><span class="math display">\[MEDV = \beta_0 + \beta_1 CRIM + \beta_2 ZN + ... + \beta_{13} LSTAT + \varepsilon\]</span></p>
+</div>
+<p><strong>Estimation Method:</strong> Ordinary Least Squares (OLS)</p>
+<p><strong>Diagnostic Tests:</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Variance Inflation Factor (VIF)</td>
+<td style="text-align: left;">Multicollinearity</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Breusch-Pagan</td>
+<td style="text-align: left;">Heteroscedasticity</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cook’s Distance</td>
+<td style="text-align: left;">Influential observations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kolmogorov-Smirnov</td>
+<td style="text-align: left;">Residual normality</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="main-results-significant-variables" class="slide level2">
+<h2>Main Results: Significant Variables</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Positive Effects</strong></p>
+<ul>
+<li><strong>RM</strong> (Rooms): More rooms → Higher prices</li>
+<li><strong>CHAS</strong> (River): Proximity → Higher prices</li>
+<li><strong>B</strong>: Higher proportion → Higher prices</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Negative Effects</strong></p>
+<ul>
+<li><strong>LSTAT</strong>: Lower status → Lower prices</li>
+<li><strong>CRIM</strong>: Crime → Lower prices</li>
+<li><strong>NOX</strong>: Pollution → Lower prices</li>
+<li><strong>DIS</strong>: Distance → Lower prices</li>
+<li><strong>PTRATIO</strong>: Larger classes → Lower prices</li>
+<li><strong>TAX</strong>: Higher taxes → Lower prices</li>
+</ul>
+</div></div>
+</section>
+<section id="standardized-beta-coefficients" class="slide level2">
+<h2>Standardized Beta Coefficients</h2>
+<div id="f0d918ef" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="2">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Rank</th>
+<th style="text-align: left;">Variable</th>
+<th style="text-align: center;">Standardized β</th>
+<th style="text-align: left;">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">RM</td>
+<td style="text-align: center;">0.3455</td>
+<td style="text-align: left;">Strong positive</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">LSTAT</td>
+<td style="text-align: center;">-0.3217</td>
+<td style="text-align: left;">Strong negative</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">DIS</td>
+<td style="text-align: center;">-0.3188</td>
+<td style="text-align: left;">Moderate negative</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">TAX</td>
+<td style="text-align: center;">-0.2984</td>
+<td style="text-align: left;">Weak negative</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">RAD</td>
+<td style="text-align: center;">0.2394</td>
+<td style="text-align: left;">Weak positive</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">PTRATIO</td>
+<td style="text-align: center;">-0.1883</td>
+<td style="text-align: left;">Moderate negative</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">NOX</td>
+<td style="text-align: center;">-0.1456</td>
+<td style="text-align: left;">Moderate negative</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">AGE</td>
+<td style="text-align: center;">-0.1294</td>
+<td style="text-align: left;">Weak negative</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">9</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: center;">0.1144</td>
+<td style="text-align: left;">Moderate positive</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">ZN</td>
+<td style="text-align: center;">0.0909</td>
+<td style="text-align: left;">Weak positive</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">11</td>
+<td style="text-align: left;">CRIM</td>
+<td style="text-align: center;">-0.0816</td>
+<td style="text-align: left;">Moderate negative</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">12</td>
+<td style="text-align: left;">CHAS</td>
+<td style="text-align: center;">0.0506</td>
+<td style="text-align: left;">Weak positive</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">13</td>
+<td style="text-align: left;">INDUS</td>
+<td style="text-align: center;">-0.0455</td>
+<td style="text-align: left;">Weak negative</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="residual-plot-testing-heteroscedasticity" class="slide level2">
+<h2>Residual Plot: Testing Heteroscedasticity</h2>
+<div id="residual-plot" style="width:100%; display:flex; justify-content:center;">
+
+</div>
+<script>
+var trace = {
+    x: [28.590330630543217, 24.348714275021873, 29.31600413750441, 28.227223406138865, 24.990167309144706, 20.044514257129833, 14.278760315545927, 19.929965649891148, 21.31607911696237, 22.33154984512987, 19.729695177849077, 19.63841899275737, 21.30512676911616, 17.748431475247244, 17.75636345348796, 18.791718336301518, 14.135007581696282, 18.037189440192478, 17.150178015124496, 15.158959465807168, 16.512913465018556, 14.625678934761293, 16.181974186180547, 15.995815046783427, 19.618956945881134, 20.939977596221166, 13.63588298705144, 17.975201604631664, 12.493527327589792, 15.424340698746033, 15.285248471852965, 23.46878324092867, 23.890310642196194, 31.1794675819411, 33.70288435685518, 28.831335974279362, 26.13570187013203, 23.646535801845282, 22.997212261611892, 22.176592114325743, 12.715368122603838, 18.757792304464807, 22.548295286191873, 27.907311099034334, 17.003991540316903, 31.609069028330286, 25.198130073123313, 32.14871143086947, 22.644692739756334, 21.701455923989332, 18.824631604406687, 18.812351629802276, 23.486462730198706, 23.560394556176522, 24.1796403053813, 29.859412408657025, 25.831899261420887, 21.95689126456662, 18.870632509267693, 21.41934287882941, 25.87117809177157, 22.778434831978046, 24.943059166626902, 23.39057758749577, 22.01290023291501, 22.94608106326563, 21.26531033655137, 28.216111846042576, 26.09069578046157, 26.209628740832535, 24.96721997791411, 25.230062379096175, 27.239997029658223, 23.328845264078623, 28.82535863153122, 29.732538281462606, 26.548138124227282, 26.471342909116512, 28.312379401005565, 25.70744110570145, 27.82637042065868, 24.561125557540908, 33.81007138605203, 34.21945328562511, 31.144391959616772, 23.61365000889285, 24.532891396147374, 19.177419753492188, 20.72127858162032, 18.443477548191428, 17.730503802048016, 20.495549326423564, 21.691576387957934, 19.7383424733737, 21.254111425670445, 24.95208999570422, 20.103639579433842, 20.19456517917432, 23.506580303236888, 22.16316556451417, 21.846277754675604, 21.927150029842004, 20.500926656775544, 20.324191745860116, 21.86837480925653, 14.899278289307352, 18.159448697224096, 14.109682855449877, 18.72955564995172, 18.114344176661376, 18.532887810580192, 13.168355765826846, 16.915274051768197, 15.657007356498772, 18.434055005179914, 16.332582563251382, 14.796212639351467, 7.217416487338778, 14.399202359996508, 13.676569381325859, 10.936540970823206, 14.003710851763039, 15.476086477766726, 17.09437764456986, 16.725604406359807, 19.91261258461986, 13.462712753854682, 25.232370336497382, 23.077390745844113, 27.16720961326787, 22.493994289948812, 22.744260490641913, 23.845351871885057, 24.179952061295232, 20.847889583754995, 21.94056943706487, 22.497944113134736, 25.587394373064626, 30.033376679953204, 25.636916136933596, 29.754268921573885, 31.853651623646634, 33.376864834978704, 27.50362574922531, 31.699516219212676, 22.697123908307137, 25.261137406111832, 31.93659902941146, 31.041841417850478, 32.982938437065286, 30.17847679621396, 31.254037845415777, 32.222281427956815, 33.74224604084453, 29.985404628708494, 30.55874804518926, 28.639124581553553, 36.133989108149144, 40.493270012641204, 22.521464410437098, 16.512879407799705, 17.056305070051906, 22.086610973151938, 25.640044828917176, 16.527692117638267, 24.837147534670272, 26.705961695315114, 22.872942755122985, 29.684561476130238, 22.774545691209358, 29.122165896307948, 27.9255347394185, 35.7237693574296, 30.311617863572184, 24.042738248491204, 31.149396995483354, 35.431093509003404, 28.757255543985206, 24.866904265874588, 30.748926008483313, 28.00835524741341, 24.412558926075455, 27.787443516368654, 16.751808170539174, 20.991008913047487, 19.69382544229862, 21.847587432644573, 24.949065609927317, 24.978550900521192, 25.464915322820147, 25.720225960292527, 30.63683035812576, 23.002009596440967, 36.20515930144637, 33.85486258299667, 32.212198294740155, 33.17487605380316, 34.7945812765085, 32.76222665859787, 33.53856200626017, 27.417551088653717, 37.06795841863825, 24.534787754968512, 23.498512287464578, 27.91551552750426, 33.12235336916772, 33.19503337627259, 32.29023606818111, 32.896234591333624, 30.059184470774614, 34.28283099347569, 36.65032710306633, 36.839184370642855, 31.935846708704542, 27.600697608376468, 26.960652172396635, 27.602191619070215, 32.6937790166572, 33.70498512286772, 25.964216600924896, 27.805568000333633, 26.347431603162743, 28.695121072878386, 31.72097311963367, 29.709714949652067, 32.943335649593294, 34.02469900580081, 31.49095357689213, 26.496681831590546, 22.759203013588174, 19.43403884014366, 25.816299962365896, 22.33811628951415, 24.11295666152676, 24.271219740316862, 20.214396439081025, 19.20069735647151, 23.920409830223534, 21.841156920623458, 24.650645137041995, 24.50352319123804, 22.87412697252314, 19.588624754560964, 25.06962483430549, 25.34205748421914, 24.150918454429874, 20.78490461624684, 21.874594225059734, 24.641015396588227, 21.490475378719918, 22.93922117948283, 22.570481300840264, 21.91990741940897, 21.311481458288934, 20.280816378089963, 23.21143692692933, 22.3112510812899, 21.993533275883607, 29.79329304759066, 21.966615122373074, 26.941206558922396, 17.75519667553287, 16.35673164028166, 25.63494593143505, 27.87620198564855, 21.122869485104758, 18.49489010020342, 26.10828474388158, 16.612593489597195, 16.73523654455099, 19.12512850979801, 18.52840912089025, 19.800947061177855, 17.307603858134776, 15.559828919928893, 16.9098736776951, 32.00885536792819, 10.979719397547374, 13.602327594701217, 7.996557605995373, 3.4045005802212476, 19.216071552197253, 15.535480382416543, 15.983656217375898, 13.232983408628767, 17.505385940605926, 13.103261628183443, 4.90616576970928, 9.359604979356035, 6.915306149899746, 7.505908712365248, 13.363662721271316, 15.654714722827197, 16.58359992859829, 10.185111171142239, 18.598018333009588, 18.124304434747444, 15.226329516618632, 7.865729933012909, 12.598983244976381, 12.292173575761197, 17.20075225685721, 12.06978690910447, 8.555095904548843, 8.079276491567294, 13.631640246746283, 12.130021170320662, 15.958816883450073, 3.6555790349203985, 10.591564962646284, -1.221193564362716, 10.71747798272411, 14.024485812101542, 7.822935996773584, 5.8679710112622505, 15.193684344144973, 17.623525453362547, 16.430441880970996, 16.371370307068258, 13.768075000847142, 10.2448713807796, 14.361062397025051, 17.547315376390124, 19.347265526509688, 15.910599861438424, 14.440087079104522, 13.631347513712184, 13.782447051048116, 9.682720490498765, 7.647824903558206, 12.997791151993901, 16.956203806087824, 11.71736921531598, 12.415803672120541, 16.524759320978955, 16.673646296556434, 16.25429628122339, 16.26365825886376, 17.34818881997821, 14.633445717169206, 15.210489448740045, 12.311993642554086, 12.369668114281964, 17.049837190180188, 18.511863947660473, 18.19566883263862, 19.85318394464673, 18.93704544040761, 16.042266155088065, 16.234504936851543, 17.507221921955054, 18.547597520997883, 20.22991206719186, 20.65396730876686, 14.783927952995446, 15.661567291872023, 19.093926434070944, 11.426614527118975, 17.55984712122963, 21.151080008632245, 23.785977644770117, 19.609832643711407, 18.6941710253948, 20.60297165564223, 18.033630311437996, 19.67920033385936, 10.688341187011606, 8.175437906793306, 4.895461791823509, 12.398880141910903, 14.08364460349087, 20.790462869020317, 21.455194956570793, 19.120118387535044, 15.660466816028114, 19.327037465846065, 21.30311839809089, 18.69169359896357, 20.353677122887063, 21.87659931091428, 25.88968260330505, 24.685056595649947],
+    y: [-1.2890927854316676, -0.771915582195092, 1.5119761040645747, 1.4526598462052553, 1.0418244222146962, 1.9813770512155038, 0.6237860150839304, -1.384471765370102, -0.6785023584106694, -0.17735679943844507, 0.18824027718730021, 0.07345923777227302, 0.5040504309867061, -0.06976648267653657, 0.68624125272498, -0.1661710015523761, -0.15024504098396624, 0.4388807647622317, -0.5476643431470942, -0.185054184901579, -0.2563715462342592, -0.2037908714278861, 0.11739329998002569, -0.3358181955918772, -0.3423170858830356, 0.016855963960575412, -0.2628220282410206, -0.97593347342849, 0.19839721763154464, -0.6527396535887727, -0.5013475303839335, -0.6933031454205171, 0.22738333980577918, -0.10656507375103476, 0.33618343930113737, -0.6266213346765555, -0.2346883783034745, -0.687055444432292, -1.0382802539191773, -0.6112477329487559, 0.47309158621600356, 0.18034982089408727, -0.7998807057117066, -0.816453990881058, 0.5324520221336758, 1.0645990798860125, -0.13988880870522877, -0.15409346379348085, 0.18402854378294228, -0.5901473964625304, -0.035000028322234734, -0.7897867251549329, -0.3612745916800395, 0.40428133414899275, 2.4770028484635933, -1.78590025760612, -1.8062565862580902, 0.012106134461533167, -0.41299459893021034, -0.145845955803206, -0.46931338822085067, -0.30285455958465396, -0.6018307465850268, -0.5590096691094142, -0.565278490132941, -0.6026793793892489, -0.018340962871452725, -0.06069022996429262, -0.6152084355053125, -0.39586304042097, -0.5805329885603328, -0.37351858832531615, -0.17972900429886438, -0.23276285221235093, -1.467426347980266, -0.28996552894446836, -1.10874723009371, -1.255677716759813, -0.9302084603747676, -1.434311820061147, 0.1610911744175579, -0.8877321652944666, 1.3732282497416193, 2.6904845519875376, 0.5772720328469599, 1.0913954001186592, 0.552418924361206, -0.16215556096106834, -0.1744723423583102, 0.29670095247841305, 0.4969238528159639, -0.02683291406634422, -0.5312073728599597, -0.09501599700227446, 0.1252179397383888, -0.6043668551024778, -0.3660983297084349, -0.41971555970533786, -1.4059872954779307, -0.8321394815960652, 0.043169491123253766, -0.45694908125518313, -0.0002602310508913589, -0.42803552539967166, -0.1315327012553509, 0.3652789108373665, -0.044777638427700175, 0.05344635882023312, 0.13211388599312285, 0.41721356425990785, 1.2544896127478893, 0.6828734771634907, 0.3327040676367532, 0.489480916003649, -0.3746398290144343, 0.4120917169544756, -0.2235987016333983, 2.01706964751607, -0.28060387303852335, 0.5401529287047856, 0.2424833622269856, -0.05720768512284613, -0.021367203683623597, 0.7036485955738361, 0.7510448250094421, -0.8179427957995751, -0.10185985102401889, -0.26183557805879387, 0.06251488326206257, -0.046957119969575, 0.0578521452937883, 0.6334745275162379, -0.012736069699173166, -0.5279429379330541, -0.9682634967097313, -0.7977110719374662, 0.16907407388492066, -0.8389436063565292, -0.17786982557544379, -0.6843539744001744, 0.040925348723747104, 1.5014036406231264, 1.8037953837110725, 2.4421842800375235, 1.7412686691488104, 1.039870815271492, 1.2184735516750076, 0.017804759690126966, -0.3487436834613892, 0.5383643203311144, 1.9156738491002057, -0.6049138655930869, -0.5398302039204459, 0.24088121954995645, 1.3801553627299439, 0.6574888056521433, -1.2747126996304783, 1.7315877210869641, 2.2485129487028215, 0.5275451531898887, 0.9792806573507413, 0.6300920739043635, 0.08800837370084569, 0.6908239773466875, 2.0141839641196064, -0.43167387200887286, 0.5599815349552473, -0.3855605931005177, -0.8381480499371964, -0.30176238045640436, -0.4555493976381409, 0.610650453136464, 2.548858542432866, 0.36181361444798454, 0.07224627037339536, 0.15462467039665348, 1.7604836732932987, 0.06816940916414443, -0.24345088071937443, 0.21092251119064823, -1.3222373874998403, -0.6213482161760495, -1.1478680670082229, 0.23819590701043847, 0.9292569273476035, 0.22639628597045758, 0.744871378504938, 0.3512972435060147, -0.1624732185748038, -0.1867267555559469, 1.089548689676874, 3.415757054403304, -0.5903028831192321, 2.1890085305043736, 0.6024143772169365, -0.5931641535869903, 0.17555222791164243, 2.33239307103571, -0.49488236354448334, 0.8316543315707687, -1.2967370487735952, 1.8062965536643092, -1.0769152870381828, -0.6735691030547614, -0.987254746624309, 0.5834610833175131, -0.2232675316917413, -0.08150637757438518, 0.08530579348032542, -0.2693657343430448, 0.22948383364363265, 2.457152025449945, 2.5726123643247174, 0.07418160683051096, -1.5728319943454945, -1.0560959491017625, -0.7869335109556196, -1.177730039334389, 1.0095803798521397, -0.5796895565898851, 0.22309864837879398, 0.2113421818576021, -1.7397626712954555, -0.7641250925444066, -1.3787848043036286, 0.8864793339858129, -0.17543289280425237, -0.9241914917706379, -1.038131294384728, -0.6906127505576164, -0.9362910345892768, -1.04364061231444, -0.8251049469880437, -0.7057082731518274, -0.1323316371926711, -1.127354411695074, 0.16830088641594812, -0.23039394726850446, -0.23622030852781922, -0.23888486415925123, -0.39414843191739235, -0.6948038141958515, -0.30571617386540817, -0.019552594097009688, -0.2083904246281414, -0.32320998107496735, 0.39739822612254394, -0.7230178189900412, -0.5731740117346356, -1.2329678602374319, -0.2075939112030443, -0.5252832844227351, -0.23025285630828693, -0.5087144841562664, -0.5001028749213777, -0.7333642765763186, -0.929891596749423, -0.9249159431503203, 0.8162843296696333, -1.5351778950504156, -0.854055568030051, -0.07166633948035167, 0.2368132594769253, -0.7118834730398429, -0.948131621042856, 0.8360612289023202, 0.029517789547369357, 1.1209849033360022, 0.44578799324208035, 0.2990152559987128, 0.7230956827700825, 1.1714989918703413, 1.4600389762599342, 0.7280170934144403, 1.47158609639148, -0.030855591160071763, -2.838848347232519, 4.6393552560740545, 2.330217688977292, 1.6297683811709076, 2.91934598650251, -1.6613977880570456, -0.6839507745135976, -1.6242118712816946, -0.7955807037103957, -1.8549764812952512, -0.5064061267547407, 1.09349718308649, -0.6064772719739191, 1.0066819477878564, -0.029742118381621333, -0.523368437228344, -0.15577935550246974, 1.858069556214991, -0.13623273815850698, -1.5439967918857684, -1.5794614491737107, -1.8889408084495756, -0.8047768404877075, -1.768930064127667, -1.8793488682424844, -1.4324334048701857, -1.0586612377780367, -0.015472465662531132, -0.8647466662241255, 1.0020948781198658, 0.8059700490993693, 0.34855881410763645, 4.000230435811267, 1.6030876673228227, 2.3087402987795427, -0.9878058587487397, -1.8322574703156096, 0.7237114015383447, 0.823395463261229, -1.907855921372046, -0.259351688344786, -0.6263702483548761, 1.243682655127433, -0.5807731028316268, -0.5461740923134366, -0.9438800025779253, -0.9681022432770323, -0.9119226695244019, -0.4523013326715024, -0.7694928251192594, -0.06496883010334209, -1.1745477075401967, -0.2759753046912688, 0.21123173214425758, -0.05554526843034454, -0.4370254041704434, -0.25762284511104894, -0.17293483517089822, -0.45627770357120606, -1.143993423120786, -0.6049864415711388, -0.9165262056772321, -0.3505262108973534, 0.07485587217547038, -0.31185638941641475, 0.10896299991052223, 0.31742869877982177, 0.8284879456575195, -0.2279940252489697, 0.3662925468748299, 0.09739561500276116, 0.6916662892408809, 0.8586968905940774, 0.8047108824833399, 0.7281243517392553, 0.37979231105521044, -0.17689686574434862, 0.714996944207789, -0.27631439381543615, -0.6631939185398867, -0.6722812676022466, 0.16102262251962976, -0.8312075702281779, 0.5192282677534493, -0.0241449190705572, 0.6150600392689936, 0.5352098964469277, 0.16766219981821623, 0.2994663310267087, 0.2585862113181423, 1.2669995462754462, -0.33009572671910953, 0.8999236476156802, 0.3373079344653071, 1.689560286709675, 0.28350616478736945, 0.8550661227786243, 1.1176616863638853, 1.1344135102864557, -0.2884207465973989, -0.028958520360113767, -0.33466077816866213, -0.9979715862700641, -0.35850466862599145, -0.5587583326031386, -0.7540387315234531],
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {
+        size: 8,
+        color: [-1.2890927854316676, -0.771915582195092, 1.5119761040645747, 1.4526598462052553, 1.0418244222146962, 1.9813770512155038, 0.6237860150839304, -1.384471765370102, -0.6785023584106694, -0.17735679943844507, 0.18824027718730021, 0.07345923777227302, 0.5040504309867061, -0.06976648267653657, 0.68624125272498, -0.1661710015523761, -0.15024504098396624, 0.4388807647622317, -0.5476643431470942, -0.185054184901579, -0.2563715462342592, -0.2037908714278861, 0.11739329998002569, -0.3358181955918772, -0.3423170858830356, 0.016855963960575412, -0.2628220282410206, -0.97593347342849, 0.19839721763154464, -0.6527396535887727, -0.5013475303839335, -0.6933031454205171, 0.22738333980577918, -0.10656507375103476, 0.33618343930113737, -0.6266213346765555, -0.2346883783034745, -0.687055444432292, -1.0382802539191773, -0.6112477329487559, 0.47309158621600356, 0.18034982089408727, -0.7998807057117066, -0.816453990881058, 0.5324520221336758, 1.0645990798860125, -0.13988880870522877, -0.15409346379348085, 0.18402854378294228, -0.5901473964625304, -0.035000028322234734, -0.7897867251549329, -0.3612745916800395, 0.40428133414899275, 2.4770028484635933, -1.78590025760612, -1.8062565862580902, 0.012106134461533167, -0.41299459893021034, -0.145845955803206, -0.46931338822085067, -0.30285455958465396, -0.6018307465850268, -0.5590096691094142, -0.565278490132941, -0.6026793793892489, -0.018340962871452725, -0.06069022996429262, -0.6152084355053125, -0.39586304042097, -0.5805329885603328, -0.37351858832531615, -0.17972900429886438, -0.23276285221235093, -1.467426347980266, -0.28996552894446836, -1.10874723009371, -1.255677716759813, -0.9302084603747676, -1.434311820061147, 0.1610911744175579, -0.8877321652944666, 1.3732282497416193, 2.6904845519875376, 0.5772720328469599, 1.0913954001186592, 0.552418924361206, -0.16215556096106834, -0.1744723423583102, 0.29670095247841305, 0.4969238528159639, -0.02683291406634422, -0.5312073728599597, -0.09501599700227446, 0.1252179397383888, -0.6043668551024778, -0.3660983297084349, -0.41971555970533786, -1.4059872954779307, -0.8321394815960652, 0.043169491123253766, -0.45694908125518313, -0.0002602310508913589, -0.42803552539967166, -0.1315327012553509, 0.3652789108373665, -0.044777638427700175, 0.05344635882023312, 0.13211388599312285, 0.41721356425990785, 1.2544896127478893, 0.6828734771634907, 0.3327040676367532, 0.489480916003649, -0.3746398290144343, 0.4120917169544756, -0.2235987016333983, 2.01706964751607, -0.28060387303852335, 0.5401529287047856, 0.2424833622269856, -0.05720768512284613, -0.021367203683623597, 0.7036485955738361, 0.7510448250094421, -0.8179427957995751, -0.10185985102401889, -0.26183557805879387, 0.06251488326206257, -0.046957119969575, 0.0578521452937883, 0.6334745275162379, -0.012736069699173166, -0.5279429379330541, -0.9682634967097313, -0.7977110719374662, 0.16907407388492066, -0.8389436063565292, -0.17786982557544379, -0.6843539744001744, 0.040925348723747104, 1.5014036406231264, 1.8037953837110725, 2.4421842800375235, 1.7412686691488104, 1.039870815271492, 1.2184735516750076, 0.017804759690126966, -0.3487436834613892, 0.5383643203311144, 1.9156738491002057, -0.6049138655930869, -0.5398302039204459, 0.24088121954995645, 1.3801553627299439, 0.6574888056521433, -1.2747126996304783, 1.7315877210869641, 2.2485129487028215, 0.5275451531898887, 0.9792806573507413, 0.6300920739043635, 0.08800837370084569, 0.6908239773466875, 2.0141839641196064, -0.43167387200887286, 0.5599815349552473, -0.3855605931005177, -0.8381480499371964, -0.30176238045640436, -0.4555493976381409, 0.610650453136464, 2.548858542432866, 0.36181361444798454, 0.07224627037339536, 0.15462467039665348, 1.7604836732932987, 0.06816940916414443, -0.24345088071937443, 0.21092251119064823, -1.3222373874998403, -0.6213482161760495, -1.1478680670082229, 0.23819590701043847, 0.9292569273476035, 0.22639628597045758, 0.744871378504938, 0.3512972435060147, -0.1624732185748038, -0.1867267555559469, 1.089548689676874, 3.415757054403304, -0.5903028831192321, 2.1890085305043736, 0.6024143772169365, -0.5931641535869903, 0.17555222791164243, 2.33239307103571, -0.49488236354448334, 0.8316543315707687, -1.2967370487735952, 1.8062965536643092, -1.0769152870381828, -0.6735691030547614, -0.987254746624309, 0.5834610833175131, -0.2232675316917413, -0.08150637757438518, 0.08530579348032542, -0.2693657343430448, 0.22948383364363265, 2.457152025449945, 2.5726123643247174, 0.07418160683051096, -1.5728319943454945, -1.0560959491017625, -0.7869335109556196, -1.177730039334389, 1.0095803798521397, -0.5796895565898851, 0.22309864837879398, 0.2113421818576021, -1.7397626712954555, -0.7641250925444066, -1.3787848043036286, 0.8864793339858129, -0.17543289280425237, -0.9241914917706379, -1.038131294384728, -0.6906127505576164, -0.9362910345892768, -1.04364061231444, -0.8251049469880437, -0.7057082731518274, -0.1323316371926711, -1.127354411695074, 0.16830088641594812, -0.23039394726850446, -0.23622030852781922, -0.23888486415925123, -0.39414843191739235, -0.6948038141958515, -0.30571617386540817, -0.019552594097009688, -0.2083904246281414, -0.32320998107496735, 0.39739822612254394, -0.7230178189900412, -0.5731740117346356, -1.2329678602374319, -0.2075939112030443, -0.5252832844227351, -0.23025285630828693, -0.5087144841562664, -0.5001028749213777, -0.7333642765763186, -0.929891596749423, -0.9249159431503203, 0.8162843296696333, -1.5351778950504156, -0.854055568030051, -0.07166633948035167, 0.2368132594769253, -0.7118834730398429, -0.948131621042856, 0.8360612289023202, 0.029517789547369357, 1.1209849033360022, 0.44578799324208035, 0.2990152559987128, 0.7230956827700825, 1.1714989918703413, 1.4600389762599342, 0.7280170934144403, 1.47158609639148, -0.030855591160071763, -2.838848347232519, 4.6393552560740545, 2.330217688977292, 1.6297683811709076, 2.91934598650251, -1.6613977880570456, -0.6839507745135976, -1.6242118712816946, -0.7955807037103957, -1.8549764812952512, -0.5064061267547407, 1.09349718308649, -0.6064772719739191, 1.0066819477878564, -0.029742118381621333, -0.523368437228344, -0.15577935550246974, 1.858069556214991, -0.13623273815850698, -1.5439967918857684, -1.5794614491737107, -1.8889408084495756, -0.8047768404877075, -1.768930064127667, -1.8793488682424844, -1.4324334048701857, -1.0586612377780367, -0.015472465662531132, -0.8647466662241255, 1.0020948781198658, 0.8059700490993693, 0.34855881410763645, 4.000230435811267, 1.6030876673228227, 2.3087402987795427, -0.9878058587487397, -1.8322574703156096, 0.7237114015383447, 0.823395463261229, -1.907855921372046, -0.259351688344786, -0.6263702483548761, 1.243682655127433, -0.5807731028316268, -0.5461740923134366, -0.9438800025779253, -0.9681022432770323, -0.9119226695244019, -0.4523013326715024, -0.7694928251192594, -0.06496883010334209, -1.1745477075401967, -0.2759753046912688, 0.21123173214425758, -0.05554526843034454, -0.4370254041704434, -0.25762284511104894, -0.17293483517089822, -0.45627770357120606, -1.143993423120786, -0.6049864415711388, -0.9165262056772321, -0.3505262108973534, 0.07485587217547038, -0.31185638941641475, 0.10896299991052223, 0.31742869877982177, 0.8284879456575195, -0.2279940252489697, 0.3662925468748299, 0.09739561500276116, 0.6916662892408809, 0.8586968905940774, 0.8047108824833399, 0.7281243517392553, 0.37979231105521044, -0.17689686574434862, 0.714996944207789, -0.27631439381543615, -0.6631939185398867, -0.6722812676022466, 0.16102262251962976, -0.8312075702281779, 0.5192282677534493, -0.0241449190705572, 0.6150600392689936, 0.5352098964469277, 0.16766219981821623, 0.2994663310267087, 0.2585862113181423, 1.2669995462754462, -0.33009572671910953, 0.8999236476156802, 0.3373079344653071, 1.689560286709675, 0.28350616478736945, 0.8550661227786243, 1.1176616863638853, 1.1344135102864557, -0.2884207465973989, -0.028958520360113767, -0.33466077816866213, -0.9979715862700641, -0.35850466862599145, -0.5587583326031386, -0.7540387315234531],
+        colorscale: [
+            [0.0, '#2d5a7b'],
+            [0.5, '#88c4d4'],
+            [1.0, '#c44536']
+        ],
+        showscale: true,
+        colorbar: {
+            title: {text: 'Residual', font: {color: '#ffffff'}},
+            tickfont: {color: '#ffffff'},
+            thickness: 12,
+            len: 0.6
+        },
+        line: {width: 1, color: 'rgba(255,255,255,0.5)'}
+    },
+    text: ["Fitted: 28.59<br>Residual: -1.29", "Fitted: 24.35<br>Residual: -0.77", "Fitted: 29.32<br>Residual: 1.51", "Fitted: 28.23<br>Residual: 1.45", "Fitted: 24.99<br>Residual: 1.04", "Fitted: 20.04<br>Residual: 1.98", "Fitted: 14.28<br>Residual: 0.62", "Fitted: 19.93<br>Residual: -1.38", "Fitted: 21.32<br>Residual: -0.68", "Fitted: 22.33<br>Residual: -0.18", "Fitted: 19.73<br>Residual: 0.19", "Fitted: 19.64<br>Residual: 0.07", "Fitted: 21.31<br>Residual: 0.50", "Fitted: 17.75<br>Residual: -0.07", "Fitted: 17.76<br>Residual: 0.69", "Fitted: 18.79<br>Residual: -0.17", "Fitted: 14.14<br>Residual: -0.15", "Fitted: 18.04<br>Residual: 0.44", "Fitted: 17.15<br>Residual: -0.55", "Fitted: 15.16<br>Residual: -0.19", "Fitted: 16.51<br>Residual: -0.26", "Fitted: 14.63<br>Residual: -0.20", "Fitted: 16.18<br>Residual: 0.12", "Fitted: 16.00<br>Residual: -0.34", "Fitted: 19.62<br>Residual: -0.34", "Fitted: 20.94<br>Residual: 0.02", "Fitted: 13.64<br>Residual: -0.26", "Fitted: 17.98<br>Residual: -0.98", "Fitted: 12.49<br>Residual: 0.20", "Fitted: 15.42<br>Residual: -0.65", "Fitted: 15.29<br>Residual: -0.50", "Fitted: 23.47<br>Residual: -0.69", "Fitted: 23.89<br>Residual: 0.23", "Fitted: 31.18<br>Residual: -0.11", "Fitted: 33.70<br>Residual: 0.34", "Fitted: 28.83<br>Residual: -0.63", "Fitted: 26.14<br>Residual: -0.23", "Fitted: 23.65<br>Residual: -0.69", "Fitted: 23.00<br>Residual: -1.04", "Fitted: 22.18<br>Residual: -0.61", "Fitted: 12.72<br>Residual: 0.47", "Fitted: 18.76<br>Residual: 0.18", "Fitted: 22.55<br>Residual: -0.80", "Fitted: 27.91<br>Residual: -0.82", "Fitted: 17.00<br>Residual: 0.53", "Fitted: 31.61<br>Residual: 1.06", "Fitted: 25.20<br>Residual: -0.14", "Fitted: 32.15<br>Residual: -0.15", "Fitted: 22.64<br>Residual: 0.18", "Fitted: 21.70<br>Residual: -0.59", "Fitted: 18.82<br>Residual: -0.04", "Fitted: 18.81<br>Residual: -0.79", "Fitted: 23.49<br>Residual: -0.36", "Fitted: 23.56<br>Residual: 0.40", "Fitted: 24.18<br>Residual: 2.48", "Fitted: 29.86<br>Residual: -1.79", "Fitted: 25.83<br>Residual: -1.81", "Fitted: 21.96<br>Residual: 0.01", "Fitted: 18.87<br>Residual: -0.41", "Fitted: 21.42<br>Residual: -0.15", "Fitted: 25.87<br>Residual: -0.47", "Fitted: 22.78<br>Residual: -0.30", "Fitted: 24.94<br>Residual: -0.60", "Fitted: 23.39<br>Residual: -0.56", "Fitted: 22.01<br>Residual: -0.57", "Fitted: 22.95<br>Residual: -0.60", "Fitted: 21.27<br>Residual: -0.02", "Fitted: 28.22<br>Residual: -0.06", "Fitted: 26.09<br>Residual: -0.62", "Fitted: 26.21<br>Residual: -0.40", "Fitted: 24.97<br>Residual: -0.58", "Fitted: 25.23<br>Residual: -0.37", "Fitted: 27.24<br>Residual: -0.18", "Fitted: 23.33<br>Residual: -0.23", "Fitted: 28.83<br>Residual: -1.47", "Fitted: 29.73<br>Residual: -0.29", "Fitted: 26.55<br>Residual: -1.11", "Fitted: 26.47<br>Residual: -1.26", "Fitted: 28.31<br>Residual: -0.93", "Fitted: 25.71<br>Residual: -1.43", "Fitted: 27.83<br>Residual: 0.16", "Fitted: 24.56<br>Residual: -0.89", "Fitted: 33.81<br>Residual: 1.37", "Fitted: 34.22<br>Residual: 2.69", "Fitted: 31.14<br>Residual: 0.58", "Fitted: 23.61<br>Residual: 1.09", "Fitted: 24.53<br>Residual: 0.55", "Fitted: 19.18<br>Residual: -0.16", "Fitted: 20.72<br>Residual: -0.17", "Fitted: 18.44<br>Residual: 0.30", "Fitted: 17.73<br>Residual: 0.50", "Fitted: 20.50<br>Residual: -0.03", "Fitted: 21.69<br>Residual: -0.53", "Fitted: 19.74<br>Residual: -0.10", "Fitted: 21.25<br>Residual: 0.13", "Fitted: 24.95<br>Residual: -0.60", "Fitted: 20.10<br>Residual: -0.37", "Fitted: 20.19<br>Residual: -0.42", "Fitted: 23.51<br>Residual: -1.41", "Fitted: 22.16<br>Residual: -0.83", "Fitted: 21.85<br>Residual: 0.04", "Fitted: 21.93<br>Residual: -0.46", "Fitted: 20.50<br>Residual: -0.00", "Fitted: 20.32<br>Residual: -0.43", "Fitted: 21.87<br>Residual: -0.13", "Fitted: 14.90<br>Residual: 0.37", "Fitted: 18.16<br>Residual: -0.04", "Fitted: 14.11<br>Residual: 0.05", "Fitted: 18.73<br>Residual: 0.13", "Fitted: 18.11<br>Residual: 0.42", "Fitted: 18.53<br>Residual: 1.25", "Fitted: 13.17<br>Residual: 0.68", "Fitted: 16.92<br>Residual: 0.33", "Fitted: 15.66<br>Residual: 0.49", "Fitted: 18.43<br>Residual: -0.37", "Fitted: 16.33<br>Residual: 0.41", "Fitted: 14.80<br>Residual: -0.22", "Fitted: 7.22<br>Residual: 2.02", "Fitted: 14.40<br>Residual: -0.28", "Fitted: 13.68<br>Residual: 0.54", "Fitted: 10.94<br>Residual: 0.24", "Fitted: 14.00<br>Residual: -0.06", "Fitted: 15.48<br>Residual: -0.02", "Fitted: 17.09<br>Residual: 0.70", "Fitted: 16.73<br>Residual: 0.75", "Fitted: 19.91<br>Residual: -0.82", "Fitted: 13.46<br>Residual: -0.10", "Fitted: 25.23<br>Residual: -0.26", "Fitted: 23.08<br>Residual: 0.06", "Fitted: 27.17<br>Residual: -0.05", "Fitted: 22.49<br>Residual: 0.06", "Fitted: 22.74<br>Residual: 0.63", "Fitted: 23.85<br>Residual: -0.01", "Fitted: 24.18<br>Residual: -0.53", "Fitted: 20.85<br>Residual: -0.97", "Fitted: 21.94<br>Residual: -0.80", "Fitted: 22.50<br>Residual: 0.17", "Fitted: 25.59<br>Residual: -0.84", "Fitted: 30.03<br>Residual: -0.18", "Fitted: 25.64<br>Residual: -0.68", "Fitted: 29.75<br>Residual: 0.04", "Fitted: 31.85<br>Residual: 1.50", "Fitted: 33.38<br>Residual: 1.80", "Fitted: 27.50<br>Residual: 2.44", "Fitted: 31.70<br>Residual: 1.74", "Fitted: 22.70<br>Residual: 1.04", "Fitted: 25.26<br>Residual: 1.22", "Fitted: 31.94<br>Residual: 0.02", "Fitted: 31.04<br>Residual: -0.35", "Fitted: 32.98<br>Residual: 0.54", "Fitted: 30.18<br>Residual: 1.92", "Fitted: 31.25<br>Residual: -0.60", "Fitted: 32.22<br>Residual: -0.54", "Fitted: 33.74<br>Residual: 0.24", "Fitted: 29.99<br>Residual: 1.38", "Fitted: 30.56<br>Residual: 0.66", "Fitted: 28.64<br>Residual: -1.27", "Fitted: 36.13<br>Residual: 1.73", "Fitted: 40.49<br>Residual: 2.25", "Fitted: 22.52<br>Residual: 0.53", "Fitted: 16.51<br>Residual: 0.98", "Fitted: 17.06<br>Residual: 0.63", "Fitted: 22.09<br>Residual: 0.09", "Fitted: 25.64<br>Residual: 0.69", "Fitted: 16.53<br>Residual: 2.01", "Fitted: 24.84<br>Residual: -0.43", "Fitted: 26.71<br>Residual: 0.56", "Fitted: 22.87<br>Residual: -0.39", "Fitted: 29.68<br>Residual: -0.84", "Fitted: 22.77<br>Residual: -0.30", "Fitted: 29.12<br>Residual: -0.46", "Fitted: 27.93<br>Residual: 0.61", "Fitted: 35.72<br>Residual: 2.55", "Fitted: 30.31<br>Residual: 0.36", "Fitted: 24.04<br>Residual: 0.07", "Fitted: 31.15<br>Residual: 0.15", "Fitted: 35.43<br>Residual: 1.76", "Fitted: 28.76<br>Residual: 0.07", "Fitted: 24.87<br>Residual: -0.24", "Fitted: 30.75<br>Residual: 0.21", "Fitted: 28.01<br>Residual: -1.32", "Fitted: 24.41<br>Residual: -0.62", "Fitted: 27.79<br>Residual: -1.15", "Fitted: 16.75<br>Residual: 0.24", "Fitted: 20.99<br>Residual: 0.93", "Fitted: 19.69<br>Residual: 0.23", "Fitted: 21.85<br>Residual: 0.74", "Fitted: 24.95<br>Residual: 0.35", "Fitted: 24.98<br>Residual: -0.16", "Fitted: 25.46<br>Residual: -0.19", "Fitted: 25.72<br>Residual: 1.09", "Fitted: 30.64<br>Residual: 3.42", "Fitted: 23.00<br>Residual: -0.59", "Fitted: 36.21<br>Residual: 2.19", "Fitted: 33.85<br>Residual: 0.60", "Fitted: 32.21<br>Residual: -0.59", "Fitted: 33.17<br>Residual: 0.18", "Fitted: 34.79<br>Residual: 2.33", "Fitted: 32.76<br>Residual: -0.49", "Fitted: 33.54<br>Residual: 0.83", "Fitted: 27.42<br>Residual: -1.30", "Fitted: 37.07<br>Residual: 1.81", "Fitted: 24.53<br>Residual: -1.08", "Fitted: 23.50<br>Residual: -0.67", "Fitted: 27.92<br>Residual: -0.99", "Fitted: 33.12<br>Residual: 0.58", "Fitted: 33.20<br>Residual: -0.22", "Fitted: 32.29<br>Residual: -0.08", "Fitted: 32.90<br>Residual: 0.09", "Fitted: 30.06<br>Residual: -0.27", "Fitted: 34.28<br>Residual: 0.23", "Fitted: 36.65<br>Residual: 2.46", "Fitted: 36.84<br>Residual: 2.57", "Fitted: 31.94<br>Residual: 0.07", "Fitted: 27.60<br>Residual: -1.57", "Fitted: 26.96<br>Residual: -1.06", "Fitted: 27.60<br>Residual: -0.79", "Fitted: 32.69<br>Residual: -1.18", "Fitted: 33.70<br>Residual: 1.01", "Fitted: 25.96<br>Residual: -0.58", "Fitted: 27.81<br>Residual: 0.22", "Fitted: 26.35<br>Residual: 0.21", "Fitted: 28.70<br>Residual: -1.74", "Fitted: 31.72<br>Residual: -0.76", "Fitted: 29.71<br>Residual: -1.38", "Fitted: 32.94<br>Residual: 0.89", "Fitted: 34.02<br>Residual: -0.18", "Fitted: 31.49<br>Residual: -0.92", "Fitted: 26.50<br>Residual: -1.04", "Fitted: 22.76<br>Residual: -0.69", "Fitted: 19.43<br>Residual: -0.94", "Fitted: 25.82<br>Residual: -1.04", "Fitted: 22.34<br>Residual: -0.83", "Fitted: 24.11<br>Residual: -0.71", "Fitted: 24.27<br>Residual: -0.13", "Fitted: 20.21<br>Residual: -1.13", "Fitted: 19.20<br>Residual: 0.17", "Fitted: 23.92<br>Residual: -0.23", "Fitted: 21.84<br>Residual: -0.24", "Fitted: 24.65<br>Residual: -0.24", "Fitted: 24.50<br>Residual: -0.39", "Fitted: 22.87<br>Residual: -0.69", "Fitted: 19.59<br>Residual: -0.31", "Fitted: 25.07<br>Residual: -0.02", "Fitted: 25.34<br>Residual: -0.21", "Fitted: 24.15<br>Residual: -0.32", "Fitted: 20.78<br>Residual: 0.40", "Fitted: 21.87<br>Residual: -0.72", "Fitted: 24.64<br>Residual: -0.57", "Fitted: 21.49<br>Residual: -1.23", "Fitted: 22.94<br>Residual: -0.21", "Fitted: 22.57<br>Residual: -0.53", "Fitted: 21.92<br>Residual: -0.23", "Fitted: 21.31<br>Residual: -0.51", "Fitted: 20.28<br>Residual: -0.50", "Fitted: 23.21<br>Residual: -0.73", "Fitted: 22.31<br>Residual: -0.93", "Fitted: 21.99<br>Residual: -0.92", "Fitted: 29.79<br>Residual: 0.82", "Fitted: 21.97<br>Residual: -1.54", "Fitted: 26.94<br>Residual: -0.85", "Fitted: 17.76<br>Residual: -0.07", "Fitted: 16.36<br>Residual: 0.24", "Fitted: 25.63<br>Residual: -0.71", "Fitted: 27.88<br>Residual: -0.95", "Fitted: 21.12<br>Residual: 0.84", "Fitted: 18.49<br>Residual: 0.03", "Fitted: 26.11<br>Residual: 1.12", "Fitted: 16.61<br>Residual: 0.45", "Fitted: 16.74<br>Residual: 0.30", "Fitted: 19.13<br>Residual: 0.72", "Fitted: 18.53<br>Residual: 1.17", "Fitted: 19.80<br>Residual: 1.46", "Fitted: 17.31<br>Residual: 0.73", "Fitted: 15.56<br>Residual: 1.47", "Fitted: 16.91<br>Residual: -0.03", "Fitted: 32.01<br>Residual: -2.84", "Fitted: 10.98<br>Residual: 4.64", "Fitted: 13.60<br>Residual: 2.33", "Fitted: 8.00<br>Residual: 1.63", "Fitted: 3.40<br>Residual: 2.92", "Fitted: 19.22<br>Residual: -1.66", "Fitted: 15.54<br>Residual: -0.68", "Fitted: 15.98<br>Residual: -1.62", "Fitted: 13.23<br>Residual: -0.80", "Fitted: 17.51<br>Residual: -1.85", "Fitted: 13.10<br>Residual: -0.51", "Fitted: 4.91<br>Residual: 1.09", "Fitted: 9.36<br>Residual: -0.61", "Fitted: 6.92<br>Residual: 1.01", "Fitted: 7.51<br>Residual: -0.03", "Fitted: 13.36<br>Residual: -0.52", "Fitted: 15.65<br>Residual: -0.16", "Fitted: 16.58<br>Residual: 1.86", "Fitted: 10.19<br>Residual: -0.14", "Fitted: 18.60<br>Residual: -1.54", "Fitted: 18.12<br>Residual: -1.58", "Fitted: 15.23<br>Residual: -1.89", "Fitted: 7.87<br>Residual: -0.80", "Fitted: 12.60<br>Residual: -1.77", "Fitted: 12.29<br>Residual: -1.88", "Fitted: 17.20<br>Residual: -1.43", "Fitted: 12.07<br>Residual: -1.06", "Fitted: 8.56<br>Residual: -0.02", "Fitted: 8.08<br>Residual: -0.86", "Fitted: 13.63<br>Residual: 1.00", "Fitted: 12.13<br>Residual: 0.81", "Fitted: 15.96<br>Residual: 0.35", "Fitted: 3.66<br>Residual: 4.00", "Fitted: 10.59<br>Residual: 1.60", "Fitted: -1.22<br>Residual: 2.31", "Fitted: 10.72<br>Residual: -0.99", "Fitted: 14.02<br>Residual: -1.83", "Fitted: 7.82<br>Residual: 0.72", "Fitted: 5.87<br>Residual: 0.82", "Fitted: 15.19<br>Residual: -1.91", "Fitted: 17.62<br>Residual: -0.26", "Fitted: 16.43<br>Residual: -0.63", "Fitted: 16.37<br>Residual: 1.24", "Fitted: 13.77<br>Residual: -0.58", "Fitted: 10.24<br>Residual: -0.55", "Fitted: 14.36<br>Residual: -0.94", "Fitted: 17.55<br>Residual: -0.97", "Fitted: 19.35<br>Residual: -0.91", "Fitted: 15.91<br>Residual: -0.45", "Fitted: 14.44<br>Residual: -0.77", "Fitted: 13.63<br>Residual: -0.06", "Fitted: 13.78<br>Residual: -1.17", "Fitted: 9.68<br>Residual: -0.28", "Fitted: 7.65<br>Residual: 0.21", "Fitted: 13.00<br>Residual: -0.06", "Fitted: 16.96<br>Residual: -0.44", "Fitted: 11.72<br>Residual: -0.26", "Fitted: 12.42<br>Residual: -0.17", "Fitted: 16.52<br>Residual: -0.46", "Fitted: 16.67<br>Residual: -1.14", "Fitted: 16.25<br>Residual: -0.60", "Fitted: 16.26<br>Residual: -0.92", "Fitted: 17.35<br>Residual: -0.35", "Fitted: 14.63<br>Residual: 0.07", "Fitted: 15.21<br>Residual: -0.31", "Fitted: 12.31<br>Residual: 0.11", "Fitted: 12.37<br>Residual: 0.32", "Fitted: 17.05<br>Residual: 0.83", "Fitted: 18.51<br>Residual: -0.23", "Fitted: 18.20<br>Residual: 0.37", "Fitted: 19.85<br>Residual: 0.10", "Fitted: 18.94<br>Residual: 0.69", "Fitted: 16.04<br>Residual: 0.86", "Fitted: 16.23<br>Residual: 0.80", "Fitted: 17.51<br>Residual: 0.73", "Fitted: 18.55<br>Residual: 0.38", "Fitted: 20.23<br>Residual: -0.18", "Fitted: 20.65<br>Residual: 0.71", "Fitted: 14.78<br>Residual: -0.28", "Fitted: 15.66<br>Residual: -0.66", "Fitted: 19.09<br>Residual: -0.67", "Fitted: 11.43<br>Residual: 0.16", "Fitted: 17.56<br>Residual: -0.83", "Fitted: 21.15<br>Residual: 0.52", "Fitted: 23.79<br>Residual: -0.02", "Fitted: 19.61<br>Residual: 0.62", "Fitted: 18.69<br>Residual: 0.54", "Fitted: 20.60<br>Residual: 0.17", "Fitted: 18.03<br>Residual: 0.30", "Fitted: 19.68<br>Residual: 0.26", "Fitted: 10.69<br>Residual: 1.27", "Fitted: 8.18<br>Residual: -0.33", "Fitted: 4.90<br>Residual: 0.90", "Fitted: 12.40<br>Residual: 0.34", "Fitted: 14.08<br>Residual: 1.69", "Fitted: 20.79<br>Residual: 0.28", "Fitted: 21.46<br>Residual: 0.86", "Fitted: 19.12<br>Residual: 1.12", "Fitted: 15.66<br>Residual: 1.13", "Fitted: 19.33<br>Residual: -0.29", "Fitted: 21.30<br>Residual: -0.03", "Fitted: 18.69<br>Residual: -0.33", "Fitted: 20.35<br>Residual: -1.00", "Fitted: 21.88<br>Residual: -0.36", "Fitted: 25.89<br>Residual: -0.56", "Fitted: 24.69<br>Residual: -0.75"],
+    hovertemplate: '%{text}<extra></extra>'
+};
+
+var zeroLine = {
+    x: [-1.221193564362716, 40.493270012641204],
+    y: [0, 0],
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Zero line',
+    line: {color: '#4ecdc4', width: 2.5, dash: 'dash'},
+    showlegend: true
+};
+
+var upperLine = {
+    x: [-1.221193564362716, 40.493270012641204],
+    y: [2, 2],
+    mode: 'lines',
+    type: 'scatter',
+    name: '±2σ bounds',
+    line: {color: '#ffe66d', width: 1.5, dash: 'dot'},
+    showlegend: true
+};
+
+var lowerLine = {
+    x: [-1.221193564362716, 40.493270012641204],
+    y: [-2, -2],
+    mode: 'lines',
+    type: 'scatter',
+    line: {color: '#ffe66d', width: 1.5, dash: 'dot'},
+    showlegend: false
+};
+
+var layout = {
+    title: {text: '', font: {size: 14, color: '#ffffff', family: 'Arial'}},
+    xaxis: {
+        title: {text: 'Fitted Values', font: {color: '#ffffff', size: 13}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    yaxis: {
+        title: {text: 'Standardized Residuals', font: {color: '#ffffff', size: 13}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    width: 900,
+    height: 480,
+    margin: {l: 80, r: 90, t: 30, b: 70},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {color: '#ffffff'},
+    showlegend: true,
+    legend: {font: {color: '#ffffff', size: 11}, x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0.3)'}
+};
+
+Plotly.newPlot('residual-plot', [trace, zeroLine, upperLine, lowerLine], layout, {responsive: true, displayModeBar: false});
+</script>
+</section>
+<section id="multicollinearity-vif-results" class="slide level2">
+<h2>Multicollinearity: VIF Results</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">VIF</th>
+<th style="text-align: left;">Concern Level</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">PTRATIO</td>
+<td style="text-align: right;">94.37</td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RM</td>
+<td style="text-align: right;">91.79</td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NOX</td>
+<td style="text-align: right;">77.59</td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TAX</td>
+<td style="text-align: right;">57.59</td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RAD</td>
+<td style="text-align: right;">56.17</td>
+<td style="text-align: left;">High</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DIS</td>
+<td style="text-align: right;">13.90</td>
+<td style="text-align: left;">Moderate</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision:</strong> Retained all variables following Wooldridge (2016)</p>
+<ul>
+<li>Both TAX and RAD are theoretically relevant</li>
+<li>Both are statistically significant</li>
+<li>Dropping would introduce omitted variable bias</li>
+</ul>
+</section>
+<section id="outliers-cooks-distance-analysis" class="slide level2">
+<h2>Outliers: Cook’s Distance Analysis</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Summary Statistics</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Total observations</td>
+<td style="text-align: right;">382</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Threshold (4/n)</td>
+<td style="text-align: right;">0.0105</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Influential observations</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Percentage</td>
+<td style="text-align: right;">7.1%</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:50%;">
+<p><strong>Decision</strong></p>
+<ul>
+<li>Remove 27 influential observations</li>
+<li>These disproportionately affect estimates</li>
+<li>Improves model robustness</li>
+<li>Sample reduced to 355 observations</li>
+</ul>
+</div></div>
+</section>
+<section id="impact-of-removing-outliers" class="slide level2">
+<h2>Impact of Removing Outliers</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Aspect</th>
+<th style="text-align: center;">With Outliers</th>
+<th style="text-align: center;">Without Outliers</th>
+<th style="text-align: center;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Observations</td>
+<td style="text-align: center;">382</td>
+<td style="text-align: center;">355</td>
+<td style="text-align: center;">-27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R-squared</td>
+<td style="text-align: center;">0.801</td>
+<td style="text-align: center;">0.850</td>
+<td style="text-align: center;">+0.049</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHAS p-value</td>
+<td style="text-align: center;">0.074</td>
+<td style="text-align: center;">0.033</td>
+<td style="text-align: center;">Significant!</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LSTAT coefficient</td>
+<td style="text-align: center;">-0.5187</td>
+<td style="text-align: center;">-0.4989</td>
+<td style="text-align: center;">-3.8%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RM coefficient</td>
+<td style="text-align: center;">4.0291</td>
+<td style="text-align: center;">4.3655</td>
+<td style="text-align: center;">+8.3%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key Finding:</strong> CHAS (Charles River proximity) becomes statistically significant after removing outliers</p>
+</section>
+<section id="q-q-plots-normality-comparison" class="slide level2">
+<h2>Q-Q Plots: Normality Comparison</h2>
+<div style="display: flex; gap: 30px; justify-content: center; align-items: center;">
+<div id="qq-plot-orig">
+
+</div>
+<div id="qq-plot-clean">
+
+</div>
+</div>
+<script>
+// Q-Q Plot with outliers - coral/red theme
+var trace1_orig = {
+    x: [-2.9090100249823694, -2.6197086550044357, -2.4564663054633433, -2.340427064732173, -2.2493174801850193, -2.1737633971735026, -2.1088965392059653, -2.051851286576968, -2.0007928197320886, -1.9544728232300947, -1.912002058149103, -1.8727238054098323, -1.83613874974789, -1.8018580431081124, -1.7695727172540836, -1.7390330401747462, -1.7100341641339265, -1.6824058905577872, -1.6560052077794445, -1.6307107440554889, -1.606418573113613, -1.583038993752178, -1.5604940233079887, -1.5387154225952882, -1.5176431221785252, -1.4972239556368478, -1.4774106304301577, -1.4581608846496037, -1.4394367906370165, -1.4212041757095988, -1.4034321370489302, -1.386092632902488, -1.3691601360823733, -1.3526113386666534, -1.3364248990528176, -1.3205812242518653, -1.3050622816700628, -1.2898514356947128, -1.2749333052479046, -1.2602936391486594, -1.245919206667097, -1.2317977010931171, -1.217917654498625, -1.2042683621635606, -1.1908398153750959, -1.1776226415065807, -1.164608050446302, -1.1517877865821706, -1.1391540856621976, -1.126699635946066, -1.1144175431435237, -1.1023012987033205, -1.0903447510740896, -1.0785420796077163, -1.0668877708176834, -1.055376596740804, -1.044003595181695, -1.0327640516459071, -1.0216534827906771, -1.0106676212421764, -0.9998024016454624, -0.9890539478284122, -0.9784185609740832, -0.9678927087074775, -0.9574730150127632, -0.9471562509059166, -0.9369393257955358, -0.9268192794714962, -0.9167932746672114, -0.9068585901466664, -0.8970126142721855, -0.8872528390131639, -0.8775768543597886, -0.8679823431091555, -0.8584670759942318, -0.8490289071288011, -0.8396657697439806, -0.8303756721940553, -0.8211566942113603, -0.8120069833916812, -0.8029247518932537, -0.7939082733338696, -0.784955879871895, -0.7760659594581872, -0.7672369532469546, -0.7584673531545778, -0.7497556995562781, -0.7411005791113321, -0.73250062270824, -0.7239545035219374, -0.7154609351757255, -0.7070186700011653, -0.6986264973896705, -0.6902832422300103, -0.681987763426342, -0.6737389524917969, -0.6655357322129872, -0.6573770553811368, -0.6492619035858365, -0.641189286067704, -0.633158238626482, -0.6251678225813435, -0.6172171237803951, -0.6093052516565634, -0.6014313383272392, -0.5935945377352263, -0.5857940248286968, -0.5780289947780065, -0.5702986622273577, -0.5626022605794229, -0.5549390413111636, -0.5473082733191842, -0.5397092422930627, -0.5321412501151993, -0.5246036142858019, -0.5170956673717222, -0.5096167564779209, -0.5021662427404184, -0.4947435008396519, -0.48734791853322096, -0.4799788962070638, -0.4726358464441578, -0.46531819360989096, -0.45802537345329686, -0.45075683272339095, -0.4435120287998867, -0.4362904293376109, -0.42909151192397016, -0.4219147637488607, -0.41475968128644014, -0.4076257699882137, -0.40051254398691377, -0.3934195258106802, -0.3863462461070719, -0.3792922433764657, -0.372257063714419, -0.3652402605625955, -0.3582413944678708, -0.35126003284925583, -0.3442957497722917, -0.33734812573058526, -0.3304167474341743, -0.323501207604421, -0.3166011047751493, -0.30971604309975415, -0.3028456321640226, -0.29598948680441917, -0.2891472269315979, -0.2823184773589148, -0.2755028676357243, -0.26870003188525204, -0.26190960864684515, -0.2551312407224113, -0.24836457502686143, -0.2416092624423852, -0.23486495767638793, -0.22813131912293025, -0.22140800872751476, -0.21469469185507123, -0.2079910371609977, -0.201296716465119, -0.1946114046284312, -0.18793477943250325, -0.1812665214614132, -0.17460631398609977, -0.16795384285101458, -0.16130879636296433, -0.15467086518203393, -0.14803974221448923, -0.14141512250755614, -0.13479670314597986, -0.12818418315026858, -0.12157726337653, -0.11497564641781044, -0.10837903650684978, -0.10178713942016676, -0.09519966238339184, -0.08861631397776638, -0.08203680404772884, -0.07546084360951116, -0.06888814476066721, -0.06231842059046127, -0.055751385091041404, -0.049186753069326, -0.04262424005953269, -0.03606356223627901, -0.02950443632818597, -0.022946579531915753, -0.01638970942657573, -0.009833543888421411, -0.0032778010057915325, 0.0032778010057913937, 0.009833543888421411, 0.01638970942657559, 0.022946579531915753, 0.02950443632818583, 0.03606356223627901, 0.04262424005953255, 0.049186753069326, 0.05575138509104154, 0.06231842059046127, 0.06888814476066736, 0.07546084360951116, 0.08203680404772898, 0.08861631397776625, 0.09519966238339184, 0.10178713942016662, 0.10837903650684978, 0.1149756464178103, 0.12157726337653, 0.12818418315026844, 0.13479670314597986, 0.14141512250755628, 0.14803974221448923, 0.15467086518203407, 0.16130879636296433, 0.16795384285101472, 0.17460631398609963, 0.1812665214614132, 0.1879347794325031, 0.1946114046284312, 0.20129671646511887, 0.2079910371609977, 0.2146946918550711, 0.22140800872751476, 0.2281313191229304, 0.23486495767638793, 0.24160926244238534, 0.24836457502686143, 0.25513124072241145, 0.26190960864684515, 0.26870003188525204, 0.2755028676357242, 0.2823184773589148, 0.2891472269315977, 0.29598948680441917, 0.30284563216402244, 0.30971604309975415, 0.3166011047751495, 0.323501207604421, 0.3304167474341745, 0.33734812573058526, 0.3442957497722918, 0.35126003284925583, 0.3582413944678708, 0.3652402605625954, 0.372257063714419, 0.37929224337646555, 0.3863462461070719, 0.39341952581068, 0.40051254398691377, 0.40762576998821387, 0.41475968128644014, 0.4219147637488609, 0.42909151192397016, 0.4362904293376111, 0.4435120287998867, 0.45075683272339095, 0.4580253734532967, 0.46531819360989096, 0.4726358464441576, 0.4799788962070638, 0.4873479185332208, 0.4947435008396519, 0.5021662427404185, 0.5096167564779209, 0.5170956673717224, 0.5246036142858019, 0.5321412501151994, 0.5397092422930627, 0.5473082733191842, 0.5549390413111635, 0.5626022605794229, 0.5702986622273575, 0.5780289947780065, 0.5857940248286966, 0.5935945377352263, 0.6014313383272394, 0.6093052516565634, 0.6172171237803953, 0.6251678225813435, 0.6331582386264821, 0.641189286067704, 0.6492619035858365, 0.6573770553811366, 0.6655357322129872, 0.6737389524917968, 0.681987763426342, 0.69028324223001, 0.6986264973896705, 0.7070186700011654, 0.7154609351757255, 0.7239545035219376, 0.73250062270824, 0.7411005791113321, 0.7497556995562781, 0.7584673531545778, 0.7672369532469546, 0.7760659594581872, 0.784955879871895, 0.7939082733338696, 0.8029247518932534, 0.8120069833916812, 0.8211566942113604, 0.8303756721940553, 0.8396657697439807, 0.8490289071288011, 0.8584670759942318, 0.8679823431091555, 0.8775768543597886, 0.8872528390131639, 0.8970126142721855, 0.9068585901466664, 0.9167932746672114, 0.926819279471496, 0.9369393257955358, 0.947156250905917, 0.9574730150127632, 0.9678927087074775, 0.9784185609740832, 0.9890539478284122, 0.9998024016454624, 1.0106676212421764, 1.0216534827906771, 1.0327640516459071, 1.0440035951816948, 1.055376596740804, 1.0668877708176832, 1.0785420796077163, 1.090344751074089, 1.1023012987033205, 1.1144175431435237, 1.1266996359460655, 1.1391540856621976, 1.1517877865821702, 1.164608050446302, 1.1776226415065802, 1.1908398153750959, 1.20426836216356, 1.217917654498625, 1.2317977010931171, 1.245919206667097, 1.2602936391486588, 1.2749333052479042, 1.2898514356947128, 1.3050622816700619, 1.3205812242518653, 1.3364248990528176, 1.3526113386666534, 1.3691601360823733, 1.386092632902488, 1.4034321370489296, 1.4212041757095988, 1.4394367906370158, 1.4581608846496037, 1.4774106304301564, 1.4972239556368474, 1.5176431221785258, 1.5387154225952882, 1.5604940233079891, 1.583038993752178, 1.606418573113613, 1.6307107440554889, 1.656005207779445, 1.6824058905577863, 1.7100341641339272, 1.7390330401747454, 1.7695727172540836, 1.8018580431081117, 1.83613874974789, 1.8727238054098327, 1.912002058149103, 1.9544728232300956, 2.000792819732088, 2.0518512865769685, 2.108896539205964, 2.173763397173503, 2.249317480185018, 2.340427064732173, 2.4564663054633407, 2.6197086550044353, 2.9090100249823694],
+    y: [-2.838848347232519, -1.907855921372046, -1.8889408084495756, -1.8793488682424844, -1.8549764812952512, -1.8322574703156096, -1.8062565862580902, -1.78590025760612, -1.768930064127667, -1.7397626712954555, -1.6613977880570456, -1.6242118712816946, -1.5794614491737107, -1.5728319943454945, -1.5439967918857684, -1.5351778950504156, -1.467426347980266, -1.434311820061147, -1.4324334048701857, -1.4059872954779307, -1.384471765370102, -1.3787848043036286, -1.3222373874998403, -1.2967370487735952, -1.2890927854316676, -1.2747126996304783, -1.255677716759813, -1.2329678602374319, -1.177730039334389, -1.1745477075401967, -1.1478680670082229, -1.143993423120786, -1.127354411695074, -1.10874723009371, -1.0769152870381828, -1.0586612377780367, -1.0560959491017625, -1.04364061231444, -1.0382802539191773, -1.038131294384728, -0.9979715862700641, -0.9878058587487397, -0.987254746624309, -0.97593347342849, -0.9682634967097313, -0.9681022432770323, -0.948131621042856, -0.9438800025779253, -0.9362910345892768, -0.9302084603747676, -0.929891596749423, -0.9249159431503203, -0.9241914917706379, -0.9165262056772321, -0.9119226695244019, -0.8877321652944666, -0.8647466662241255, -0.854055568030051, -0.8389436063565292, -0.8381480499371964, -0.8321394815960652, -0.8312075702281779, -0.8251049469880437, -0.8179427957995751, -0.816453990881058, -0.8047768404877075, -0.7998807057117066, -0.7977110719374662, -0.7955807037103957, -0.7897867251549329, -0.7869335109556196, -0.771915582195092, -0.7694928251192594, -0.7641250925444066, -0.7540387315234531, -0.7333642765763186, -0.7230178189900412, -0.7118834730398429, -0.7057082731518274, -0.6948038141958515, -0.6933031454205171, -0.6906127505576164, -0.687055444432292, -0.6843539744001744, -0.6839507745135976, -0.6785023584106694, -0.6735691030547614, -0.6722812676022466, -0.6631939185398867, -0.6527396535887727, -0.6266213346765555, -0.6263702483548761, -0.6213482161760495, -0.6152084355053125, -0.6112477329487559, -0.6064772719739191, -0.6049864415711388, -0.6049138655930869, -0.6043668551024778, -0.6026793793892489, -0.6018307465850268, -0.5931641535869903, -0.5903028831192321, -0.5901473964625304, -0.5807731028316268, -0.5805329885603328, -0.5796895565898851, -0.5731740117346356, -0.565278490132941, -0.5590096691094142, -0.5587583326031386, -0.5476643431470942, -0.5461740923134366, -0.5398302039204459, -0.5312073728599597, -0.5279429379330541, -0.5252832844227351, -0.523368437228344, -0.5087144841562664, -0.5064061267547407, -0.5013475303839335, -0.5001028749213777, -0.49488236354448334, -0.46931338822085067, -0.45694908125518313, -0.45627770357120606, -0.4555493976381409, -0.4523013326715024, -0.4370254041704434, -0.43167387200887286, -0.42803552539967166, -0.41971555970533786, -0.41299459893021034, -0.39586304042097, -0.39414843191739235, -0.3855605931005177, -0.3746398290144343, -0.37351858832531615, -0.3660983297084349, -0.3612745916800395, -0.35850466862599145, -0.3505262108973534, -0.3487436834613892, -0.3423170858830356, -0.3358181955918772, -0.33466077816866213, -0.33009572671910953, -0.32320998107496735, -0.31185638941641475, -0.30571617386540817, -0.30285455958465396, -0.30176238045640436, -0.28996552894446836, -0.2884207465973989, -0.28060387303852335, -0.27631439381543615, -0.2759753046912688, -0.2693657343430448, -0.2628220282410206, -0.26183557805879387, -0.259351688344786, -0.25762284511104894, -0.2563715462342592, -0.24345088071937443, -0.23888486415925123, -0.23622030852781922, -0.2346883783034745, -0.23276285221235093, -0.23039394726850446, -0.23025285630828693, -0.2279940252489697, -0.2235987016333983, -0.2232675316917413, -0.2083904246281414, -0.2075939112030443, -0.2037908714278861, -0.1867267555559469, -0.185054184901579, -0.17972900429886438, -0.17786982557544379, -0.17735679943844507, -0.17689686574434862, -0.17543289280425237, -0.1744723423583102, -0.17293483517089822, -0.1661710015523761, -0.1624732185748038, -0.16215556096106834, -0.15577935550246974, -0.15409346379348085, -0.15024504098396624, -0.145845955803206, -0.13988880870522877, -0.13623273815850698, -0.1323316371926711, -0.1315327012553509, -0.10656507375103476, -0.10185985102401889, -0.09501599700227446, -0.08150637757438518, -0.07166633948035167, -0.06976648267653657, -0.06496883010334209, -0.06069022996429262, -0.05720768512284613, -0.05554526843034454, -0.046957119969575, -0.044777638427700175, -0.035000028322234734, -0.030855591160071763, -0.029742118381621333, -0.028958520360113767, -0.02683291406634422, -0.0241449190705572, -0.021367203683623597, -0.019552594097009688, -0.018340962871452725, -0.015472465662531132, -0.012736069699173166, -0.0002602310508913589, 0.012106134461533167, 0.016855963960575412, 0.017804759690126966, 0.029517789547369357, 0.040925348723747104, 0.043169491123253766, 0.05344635882023312, 0.0578521452937883, 0.06251488326206257, 0.06816940916414443, 0.07224627037339536, 0.07345923777227302, 0.07418160683051096, 0.07485587217547038, 0.08530579348032542, 0.08800837370084569, 0.09739561500276116, 0.10896299991052223, 0.11739329998002569, 0.1252179397383888, 0.13211388599312285, 0.15462467039665348, 0.16102262251962976, 0.1610911744175579, 0.16766219981821623, 0.16830088641594812, 0.16907407388492066, 0.17555222791164243, 0.18034982089408727, 0.18402854378294228, 0.18824027718730021, 0.19839721763154464, 0.21092251119064823, 0.21123173214425758, 0.2113421818576021, 0.22309864837879398, 0.22639628597045758, 0.22738333980577918, 0.22948383364363265, 0.2368132594769253, 0.23819590701043847, 0.24088121954995645, 0.2424833622269856, 0.2585862113181423, 0.28350616478736945, 0.29670095247841305, 0.2990152559987128, 0.2994663310267087, 0.31742869877982177, 0.3327040676367532, 0.33618343930113737, 0.3373079344653071, 0.34855881410763645, 0.3512972435060147, 0.36181361444798454, 0.3652789108373665, 0.3662925468748299, 0.37979231105521044, 0.39739822612254394, 0.40428133414899275, 0.4120917169544756, 0.41721356425990785, 0.4388807647622317, 0.44578799324208035, 0.47309158621600356, 0.489480916003649, 0.4969238528159639, 0.5040504309867061, 0.5192282677534493, 0.5275451531898887, 0.5324520221336758, 0.5352098964469277, 0.5383643203311144, 0.5401529287047856, 0.552418924361206, 0.5599815349552473, 0.5772720328469599, 0.5834610833175131, 0.6024143772169365, 0.610650453136464, 0.6150600392689936, 0.6237860150839304, 0.6300920739043635, 0.6334745275162379, 0.6574888056521433, 0.6828734771634907, 0.68624125272498, 0.6908239773466875, 0.6916662892408809, 0.7036485955738361, 0.714996944207789, 0.7230956827700825, 0.7237114015383447, 0.7280170934144403, 0.7281243517392553, 0.744871378504938, 0.7510448250094421, 0.8047108824833399, 0.8059700490993693, 0.8162843296696333, 0.823395463261229, 0.8284879456575195, 0.8316543315707687, 0.8360612289023202, 0.8550661227786243, 0.8586968905940774, 0.8864793339858129, 0.8999236476156802, 0.9292569273476035, 0.9792806573507413, 1.0020948781198658, 1.0066819477878564, 1.0095803798521397, 1.039870815271492, 1.0418244222146962, 1.0645990798860125, 1.089548689676874, 1.0913954001186592, 1.09349718308649, 1.1176616863638853, 1.1209849033360022, 1.1344135102864557, 1.1714989918703413, 1.2184735516750076, 1.243682655127433, 1.2544896127478893, 1.2669995462754462, 1.3732282497416193, 1.3801553627299439, 1.4526598462052553, 1.4600389762599342, 1.47158609639148, 1.5014036406231264, 1.5119761040645747, 1.6030876673228227, 1.6297683811709076, 1.689560286709675, 1.7315877210869641, 1.7412686691488104, 1.7604836732932987, 1.8037953837110725, 1.8062965536643092, 1.858069556214991, 1.9156738491002057, 1.9813770512155038, 2.0141839641196064, 2.01706964751607, 2.1890085305043736, 2.2485129487028215, 2.3087402987795427, 2.330217688977292, 2.33239307103571, 2.4421842800375235, 2.457152025449945, 2.4770028484635933, 2.548858542432866, 2.5726123643247174, 2.6904845519875376, 2.91934598650251, 3.415757054403304, 4.000230435811267, 4.6393552560740545],
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {
+        size: 6, 
+        color: '#c44536',
+        line: {width: 1, color: 'rgba(255,255,255,0.3)'}
+    }
+};
+
+var line1_orig = {
+    x: [-2.9090100249823694, 2.9090100249823694],
+    y: [-2.8007002334561513, 2.8007002334561903],
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Theoretical',
+    line: {color: '#ffe66d', width: 2.5, dash: 'dash'},
+    showlegend: false
+};
+
+var layout1 = {
+    title: {
+        text: '(a) With Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.003 (Reject H₀)</span>', 
+        font: {size: 16, color: '#ffffff', family: 'Arial'}
+    },
+    xaxis: {
+        title: {text: 'Theoretical Quantiles', font: {color: '#ffffff', size: 12}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    yaxis: {
+        title: {text: 'Sample Quantiles', font: {color: '#ffffff', size: 12}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    width: 420,
+    height: 420,
+    margin: {l: 70, r: 25, t: 70, b: 60},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {color: '#ffffff'},
+    showlegend: false
+};
+
+Plotly.newPlot('qq-plot-orig', [trace1_orig, line1_orig], layout1, {responsive: true, displayModeBar: false});
+
+// Q-Q Plot without outliers - teal/green theme
+var trace1_clean = {
+    x: [-2.8860384720405383, -2.594635162565636, -2.43004007030806, -2.3129539724566106, -2.2209671540568316, -2.144645487928805, -2.0790884805622345, -2.021411019282435, -1.9697655089424553, -1.922894763939242, -1.8799031117227742, -1.840129004038423, -1.8030693991145375, -1.7683325069719964, -1.7356069920030885, -1.7046411858998232, -1.6752286348264847, -1.6471977916084097, -1.6204044999497484, -1.5947264072916463, -1.570058739726895, -1.5463110578846364, -1.5234047317942836, -1.501270951054952, -1.479849139255228, -1.459085677631201, -1.4389328680764413, -1.4193480834145766, -1.4002930656364385, -1.3817333421212221, -1.3636377367326198, -1.345977957806575, -1.3287282489115086, -1.3118650912038023, -1.2953669484617831, -1.2792140476332383, -1.2633881891000147, -1.2478725819404861, -1.2326517003245987, -1.2177111578577038, -1.2030375972366807, -1.1886185930240238, -1.1744425657047883, -1.1604987054847626, -1.1467769045291238, -1.1332676965395934, -1.1199622027328262, -1.1068520834198758, -1.0939294945012072, -1.081187048287906, -1.068617778140784, -1.0562151064876124, -1.0439728158368335, -1.0318850224556535, -1.019946152422648, -1.0081509198013003, -0.996494306711972, -0.9849715451066896, -0.9735781000742771, -0.9623096545234915, -0.9511620951092465, -0.9401314992822448, -0.9292141233555714, -0.9184063914934555, -0.907704885537553, -0.8971063355950855, -0.8866076113210222, -0.8762057138334789, -0.865897768207626, -0.8556810164988752, -0.8455528112509232, -0.8355106094485557, -0.8255519668789184, -0.815674532868398, -0.8058760453652956, -0.7961543263412163, -0.7865072774865339, -0.7769328761775086, -0.7674291716945865, -0.757994281673217, -0.748626388770101, -0.7393237375292551, -0.7300846314335658, -0.7209074301287145, -0.7117905468074005, -0.7027324457427964, -0.6937316399610215, -0.6847866890432581, -0.6758961970488331, -0.6670588105512911, -0.6582732167800656, -0.6495381418609281, -0.640852349148904, -0.6322146376478001, -0.6236238405109246, -0.6150788236179738, -0.6065784842234085, -0.5981217496719855, -0.5897075761774057, -0.5813349476603246, -0.5730028746422249, -0.5647103931918903, -0.5564565639214406, -0.548240471029087, -0.5400612213859556, -0.5319179436645017, -0.5238097875061936, -0.5157359227262972, -0.5076955385537283, -0.49968784290406637, -0.49171206168394455, -0.48376743812513767, -0.47585323214677516, -0.46796871974419935, -0.4601131924030776, -0.45228595653746173, -0.44448633295056295, -0.43671365631708126, -0.42896727468599993, -0.42124654900281183, -0.4135508526502074, -0.4058795710063069, -0.39823210101956985, -0.390607850799564, -0.38300623922281957, -0.37542669555303626, -0.3678686590749503, -0.3603315787412059, -0.3528149128316087, -0.3453181286241715, -0.33784070207739403, -0.3303821175232458, -0.32294186737034775, -0.3155194518168743, -0.3081143785727211, -0.30072616259050483, -0.29335432580498383, -0.2859983968805067, -0.278657910966116, -0.27133240945794906, -0.26402143976859876, -0.25672455510310643, -0.24944131424128016, -0.24217128132604016, -0.23491402565750932, -0.22766912149257695, -0.2204361478496772, -0.2132146883185324, -0.20600433087462344, -0.19880466769815827, -0.19161529499731836, -0.18443581283557176, -0.1772658249628501, -0.17010493865039275, -0.16295276452907043, -0.15580891643100575, -0.14867301123431514, -0.14154466871080257, -0.13442351137644057, -0.12730916434447964, -0.12020125518103185, -0.11309941376297877, -0.10600327213805877, -0.09891246438699172, -0.0918266264875036, -0.08474539618011646, -0.07766841283557264, -0.0705953173237647, -0.06352575188404559, -0.05645935999679544, -0.049395786256124376, -0.04233467624359176, -0.03527567640282486, -0.0282184339149211, -0.0211625965745193, -0.014107812666426937, -0.007053730842690858, 0.0, 0.0070537308426907195, 0.014107812666426937, 0.021162596574519157, 0.0282184339149211, 0.035275676402824724, 0.04233467624359176, 0.04939578625612424, 0.05645935999679544, 0.06352575188404545, 0.0705953173237647, 0.0776684128355725, 0.08474539618011646, 0.09182662648750346, 0.09891246438699172, 0.10600327213805863, 0.11309941376297877, 0.12020125518103171, 0.12730916434447964, 0.13442351137644043, 0.14154466871080257, 0.14867301123431498, 0.15580891643100575, 0.1629527645290703, 0.17010493865039275, 0.17726582496284995, 0.18443581283557176, 0.19161529499731822, 0.19880466769815827, 0.2060043308746233, 0.2132146883185324, 0.22043614784967705, 0.22766912149257695, 0.23491402565750918, 0.24217128132604016, 0.24944131424128, 0.25672455510310643, 0.2640214397685986, 0.27133240945794906, 0.2786579109661158, 0.2859983968805067, 0.2933543258049837, 0.30072616259050483, 0.30811437857272095, 0.3155194518168743, 0.3229418673703476, 0.3303821175232458, 0.33784070207739386, 0.3453181286241715, 0.35281491283160854, 0.3603315787412059, 0.36786865907495014, 0.37542669555303626, 0.38300623922281946, 0.390607850799564, 0.3982321010195697, 0.4058795710063069, 0.4135508526502073, 0.42124654900281183, 0.4289672746859998, 0.43671365631708126, 0.4444863329505628, 0.45228595653746173, 0.4601131924030774, 0.46796871974419935, 0.475853232146775, 0.48376743812513767, 0.49171206168394443, 0.49968784290406637, 0.5076955385537281, 0.5157359227262972, 0.5238097875061933, 0.5319179436645017, 0.5400612213859554, 0.548240471029087, 0.5564565639214405, 0.5647103931918903, 0.5730028746422248, 0.5813349476603246, 0.5897075761774054, 0.5981217496719855, 0.6065784842234084, 0.6150788236179738, 0.6236238405109245, 0.6322146376478001, 0.6408523491489039, 0.6495381418609281, 0.6582732167800653, 0.6670588105512913, 0.6758961970488331, 0.6847866890432581, 0.6937316399610215, 0.7027324457427964, 0.7117905468074005, 0.7209074301287145, 0.7300846314335658, 0.7393237375292551, 0.748626388770101, 0.757994281673217, 0.7674291716945865, 0.7769328761775086, 0.7865072774865339, 0.7961543263412163, 0.8058760453652956, 0.815674532868398, 0.8255519668789184, 0.8355106094485557, 0.8455528112509232, 0.8556810164988752, 0.865897768207626, 0.8762057138334789, 0.8866076113210222, 0.8971063355950855, 0.907704885537553, 0.9184063914934555, 0.9292141233555714, 0.9401314992822448, 0.9511620951092465, 0.9623096545234915, 0.9735781000742771, 0.9849715451066896, 0.996494306711972, 1.0081509198013003, 1.019946152422648, 1.0318850224556535, 1.0439728158368335, 1.0562151064876124, 1.068617778140784, 1.081187048287906, 1.0939294945012072, 1.1068520834198758, 1.1199622027328262, 1.1332676965395934, 1.1467769045291238, 1.160498705484763, 1.1744425657047883, 1.1886185930240238, 1.2030375972366807, 1.2177111578577038, 1.2326517003245987, 1.2478725819404866, 1.2633881891000147, 1.2792140476332383, 1.2953669484617831, 1.3118650912038023, 1.3287282489115086, 1.3459779578065758, 1.3636377367326198, 1.3817333421212228, 1.4002930656364385, 1.419348083414577, 1.4389328680764406, 1.4590856776312016, 1.479849139255228, 1.501270951054952, 1.5234047317942836, 1.5463110578846369, 1.570058739726895, 1.5947264072916463, 1.620404499949748, 1.6471977916084097, 1.6752286348264847, 1.7046411858998236, 1.735606992003088, 1.7683325069719968, 1.8030693991145375, 1.840129004038424, 1.8799031117227742, 1.9228947639392429, 1.9697655089424548, 2.0214110192824353, 2.0790884805622345, 2.144645487928806, 2.220967154056831, 2.3129539724566115, 2.430040070308059, 2.594635162565631, 2.8860384720405383],
+    y: [-2.363389684825494, -2.3143367501077763, -2.244129490097231, -2.12976722813051, -2.050458223828622, -1.9910597207670968, -1.9860451843423772, -1.985120537352321, -1.9088596676791936, -1.8053848651836804, -1.7985412902828342, -1.7980324816467534, -1.6735188001072847, -1.664877883010279, -1.6596248950562944, -1.5574353041362254, -1.5522807043166231, -1.5370421426919856, -1.5207471183108494, -1.4696948231984446, -1.4519633117485569, -1.4293074689702896, -1.427036403227234, -1.3508532248177711, -1.3357491887674402, -1.2837630594267113, -1.2734396496642537, -1.2605621149503399, -1.2570240637880692, -1.247548314973529, -1.2172152381112777, -1.1979410751794999, -1.182925873277058, -1.1774477471377818, -1.1592143846078509, -1.1457629768292874, -1.145110699500886, -1.1449216026200235, -1.1323549489723224, -1.1264344284769356, -1.1152718300948903, -1.0969521083350655, -1.0622246223930847, -1.05077912859166, -1.048269103988351, -1.0442392768085829, -1.0328900195197745, -0.9603630402278523, -0.9509356569263819, -0.944925566516153, -0.9415744316782374, -0.9221796809864146, -0.9218159715034877, -0.9207560141684413, -0.9170762620026217, -0.8968347909236812, -0.889275223709653, -0.8889095991081076, -0.8841923275704967, -0.8613870846782073, -0.8570424321348385, -0.8517736109549916, -0.8511652777508213, -0.8362332971572576, -0.8244099210220387, -0.8241828898893633, -0.8208617307528828, -0.8146038379130197, -0.8084252281048395, -0.8033165042964405, -0.7773213589707695, -0.7667925970983783, -0.7533692738252341, -0.7400426734463624, -0.7379430067483163, -0.7349734087888775, -0.7247575459873058, -0.7184188785050147, -0.7172037466855089, -0.7068896166967545, -0.7056853825853614, -0.703566446985224, -0.6984484558777585, -0.6961857306303586, -0.6821520657579615, -0.6814457100030914, -0.6661836917030095, -0.6625897187891815, -0.6594003449900498, -0.6538254348241439, -0.6536838379161714, -0.6370303855408743, -0.6346638738562455, -0.6123605268514696, -0.610213103115603, -0.6062948278845675, -0.5994513409585621, -0.597134614582591, -0.5938469646630524, -0.5917179604733458, -0.583125813710233, -0.5578000327546109, -0.5563292239823928, -0.5513847379456794, -0.5489328628859974, -0.5420987425965301, -0.5386900514791351, -0.5235883571188229, -0.5055419644603976, -0.5021635498902208, -0.4998652021196536, -0.49737312967353253, -0.493736435729783, -0.4790733717243016, -0.47575270067179476, -0.4743701556154396, -0.4678739660013539, -0.45745491701659335, -0.44202427769942043, -0.4408498401422188, -0.4258175955200748, -0.4223759447465153, -0.41647100568430034, -0.41178371330649466, -0.4058791595474268, -0.40338344980418006, -0.4009757245934843, -0.3975801048523074, -0.39582071981042044, -0.39152522134061624, -0.39028599486175874, -0.36950439632168786, -0.3688144583397323, -0.3651787273112503, -0.35489130126300883, -0.34418907719432984, -0.3430242274779892, -0.33444101733044723, -0.31505420856381855, -0.30952200336058994, -0.30898267553370273, -0.30618628986636653, -0.2924901774280622, -0.2894925635043017, -0.2858647421084815, -0.2822560178717282, -0.2746083217646917, -0.2575421352083505, -0.24297017937902307, -0.23861860007252905, -0.23232298648955277, -0.22483802791161583, -0.217410115993908, -0.21529384980443034, -0.21127908224264702, -0.20469143196313722, -0.2027754292260229, -0.20246020147353097, -0.20223737677485948, -0.201307740233953, -0.1989504796553347, -0.19443164578208344, -0.19410492716980957, -0.1940468774545564, -0.19336846373643227, -0.18065398184173745, -0.17125267596929325, -0.16513666989170497, -0.16044348182679163, -0.15034718956607288, -0.144920294292089, -0.14029678239419782, -0.1378328214601114, -0.13536176129972002, -0.12811328431803695, -0.12567763914214608, -0.12269427530815726, -0.117945722229341, -0.09748602017552767, -0.08670290580825576, -0.07473491026656696, -0.06512674920458174, -0.06062833234772444, -0.048432836223308566, -0.034637691482414294, -0.03037897201579914, -0.02341797526427653, -0.015697811232293156, -0.014322948038191256, -0.0037043439004586613, 0.0004029669008680989, 0.0020598512002820745, 0.011274755918147519, 0.014599619770817602, 0.01649327554980233, 0.01752487362039532, 0.024539756890929826, 0.028096666033916983, 0.031754575980304345, 0.036439182454499786, 0.052880375264741986, 0.0631397547511412, 0.06719564089306569, 0.06790447257640857, 0.07156934394356457, 0.07247836843972662, 0.08199808642912623, 0.0873840050624327, 0.09046611803577013, 0.09105204626524682, 0.10199575495246183, 0.10456869585915526, 0.1141695180319374, 0.11721345910897846, 0.1488694846623691, 0.15561216550056492, 0.15749421443858552, 0.16654113343861368, 0.16956253861293355, 0.18011287409432764, 0.18677168778700898, 0.18745524866370483, 0.1912575257682467, 0.19261645694966825, 0.19608387966656504, 0.22207840067229834, 0.22418574303566324, 0.22907960142378356, 0.24825109643140894, 0.25553811681274297, 0.2788672494379317, 0.28606446329688207, 0.3103504910948985, 0.31400988060725, 0.31444592129469817, 0.3401423007996044, 0.34065258493628386, 0.3520984890196682, 0.35225123603826136, 0.37195451736946283, 0.37381697964254224, 0.3927096230265708, 0.407291487451316, 0.4076479079027985, 0.41124124373196147, 0.4194396604411342, 0.4259935481216857, 0.4285546858163303, 0.43226270007341777, 0.4328883201875209, 0.4334130285642228, 0.43517538160740843, 0.45078775417366684, 0.45813009528555015, 0.4796904785106837, 0.48133213018824694, 0.48607225309605673, 0.5010429789957371, 0.5207778564275146, 0.5257397423078505, 0.5338849963396425, 0.5426338831658809, 0.5482773873855544, 0.5512783975130867, 0.5524883304011134, 0.5605999372130509, 0.5694128513289565, 0.5700810200042357, 0.5754646001616153, 0.5847135488762076, 0.5949212136347655, 0.5981366418021872, 0.6072911806542668, 0.6228169247429555, 0.6355203196086552, 0.6544823460200969, 0.6707837976179313, 0.6851356513568336, 0.6901027610116275, 0.6950443225600412, 0.6971641872479769, 0.7076259997513846, 0.7141664244666472, 0.723622389560791, 0.730942480362438, 0.8515140134944288, 0.8567499886511094, 0.8585726939748053, 0.8645583220082259, 0.8694654912480847, 0.9086890009415144, 0.912831361132445, 0.9382225645964071, 0.9577431827507997, 0.9598311498821425, 0.9814771057651958, 0.9902879218863742, 1.0134483576231097, 1.0137206669485705, 1.0142051090295008, 1.0203816069595768, 1.0271124361908401, 1.0312773257380259, 1.0402269213318944, 1.058534791874547, 1.0669479386061518, 1.0678211389707186, 1.0793860590413056, 1.0961201385286348, 1.1146500970090607, 1.16586395194465, 1.1793655040775552, 1.1865672543995631, 1.2034695721777022, 1.2198958201194132, 1.2642568298696482, 1.293037403374767, 1.2984063024853763, 1.2996729821952366, 1.3060907837111884, 1.3063448130932476, 1.3243647270610017, 1.331833407404737, 1.3434637278099402, 1.402032821318238, 1.4345866705880332, 1.4929689957139336, 1.5535145776367698, 1.5826055516420798, 1.6039234143345362, 1.6073199884444553, 1.6356552227899404, 1.652789856436791, 1.709328615586813, 1.724560623005706, 1.746440519894641, 1.7513621302273217, 1.7829695976614333, 1.8260197941857108, 1.867592663782567, 1.8942214245204139, 1.9272532923572372, 1.982707365853041, 2.007658684025469, 2.027856229518544, 2.040871772818736, 2.041794850425271, 2.3031499634282184, 2.3513000904664754, 2.5026906957669586, 2.5073519517199045, 2.556738494520574, 2.666542843170858, 2.6729326322666536, 3.4991096510138044],
+    mode: 'markers',
+    type: 'scatter',
+    name: 'Residuals',
+    marker: {
+        size: 6, 
+        color: '#4ecdc4',
+        line: {width: 1, color: 'rgba(255,255,255,0.3)'}
+    }
+};
+
+var line1_clean = {
+    x: [-2.8860384720405383, 2.8860384720405383],
+    y: [-2.8312109302807853, 2.8312109302807382],
+    mode: 'lines',
+    type: 'scatter',
+    name: 'Theoretical',
+    line: {color: '#ffe66d', width: 2.5, dash: 'dash'},
+    showlegend: false
+};
+
+var layout2 = {
+    title: {
+        text: '(b) Without Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.205 (Fail to Reject)</span>', 
+        font: {size: 16, color: '#ffffff', family: 'Arial'}
+    },
+    xaxis: {
+        title: {text: 'Theoretical Quantiles', font: {color: '#ffffff', size: 12}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    yaxis: {
+        title: {text: 'Sample Quantiles', font: {color: '#ffffff', size: 12}}, 
+        tickfont: {color: '#ffffff', size: 11},
+        gridcolor: 'rgba(255,255,255,0.1)',
+        zerolinecolor: 'rgba(255,255,255,0.2)'
+    },
+    width: 420,
+    height: 420,
+    margin: {l: 70, r: 25, t: 70, b: 60},
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: {color: '#ffffff'},
+    showlegend: false
+};
+
+Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {responsive: true, displayModeBar: false});
+</script>
+</section>
+<section id="normality-test-results" class="slide level2">
+<h2>Normality Test Results</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">KS Statistic</th>
+<th style="text-align: center;">p-value</th>
+<th style="text-align: left;">Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">With Outliers</td>
+<td style="text-align: center;">0.0631</td>
+<td style="text-align: center;">0.0026</td>
+<td style="text-align: left;">❌ Reject H₀ (not normal)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Without Outliers</td>
+<td style="text-align: center;">0.0404</td>
+<td style="text-align: center;">0.2049</td>
+<td style="text-align: left;">✓ Fail to reject H₀</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretation:</strong></p>
+<ul>
+<li>After removing outliers, residuals approximate normal distribution</li>
+<li>OLS inference is valid for the improved model</li>
+<li>Standard errors and confidence intervals are reliable</li>
+</ul>
+</section>
+<section id="key-determinants-identified" class="slide level2 scrollable">
+<h2>Key Determinants Identified</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Most Important (|β| &gt; 0.3)</strong></p>
+<ol type="1">
+<li>🏠 <strong>LSTAT</strong> (-0.54): Lower status population</li>
+<li>🚪 <strong>RM</strong> (+0.35): Average rooms</li>
+</ol>
+<p><strong>Moderately Important (|β| 0.1-0.3)</strong></p>
+<ol start="3" type="1">
+<li>📍 DIS (-0.22): Distance to employment</li>
+<li>📚 PTRATIO (-0.20): Pupil-teacher ratio</li>
+<li>🏭 NOX (-0.16): Pollution</li>
+<li>🚔 CRIM (-0.11): Crime rate</li>
+</ol>
+</div><div class="column" style="width:50%;">
+<p><strong>Less Important (|β| &lt; 0.1)</strong></p>
+<ol start="7" type="1">
+<li>👥 B (+0.07)</li>
+<li>💰 TAX (-0.07)</li>
+<li>🛣️ RAD (+0.05)</li>
+<li>🏗️ ZN (+0.04)</li>
+<li>🌊 CHAS (+0.04)</li>
+<li>🏚️ AGE (-0.02)</li>
+<li>🏭 INDUS (-0.01)</li>
+</ol>
+</div></div>
+</section>
+<section id="main-takeaways" class="slide level2 scrollable">
+<h2>Main Takeaways</h2>
+<ol type="1">
+<li class="fragment"><p><strong>Robust model specification matters</strong> — Removing outliers significantly improved results</p></li>
+<li class="fragment"><p><strong>Neighborhood characteristics are crucial</strong> — LSTAT is the strongest predictor</p></li>
+<li class="fragment"><p><strong>Property size matters</strong> — More rooms = higher prices</p></li>
+<li class="fragment"><p><strong>Environmental quality affects values</strong> — Pollution has negative impact</p></li>
+<li class="fragment"><p><strong>Location amenities become significant</strong> after proper model specification (CHAS)</p></li>
+<li class="fragment"><p><strong>Final model satisfies OLS assumptions</strong> — Valid for inference</p></li>
+</ol>
+</section>
+<section id="limitations-future-research" class="slide level2">
+<h2>Limitations &amp; Future Research</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Limitations</strong></p>
+<ul>
+<li>Data from 1978 — market dynamics changed</li>
+<li>No spatial identifiers for formal tests</li>
+<li>Focus on relationships, not prediction</li>
+<li>Cross-sectional data only</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Future Directions</strong></p>
+<ul>
+<li>Spatial econometric methods</li>
+<li>More recent data</li>
+<li>Non-linear relationships</li>
+<li>Interaction effects</li>
+<li>Machine learning comparison</li>
+</ul>
+</div></div>
+</section>
+<section id="thank-you" class="slide level2 center">
+<h2>Thank You!</h2>
+<h3 id="questions">Questions?</h3>
+<p><br></p>
+<p><strong>Contact:</strong> Georgios Karagiannidis</p>
+<p><strong>Data Source:</strong> Harrison, D. and Rubinfeld, D.L. (1978)</p>
+<p><strong>Tools:</strong> Python, Quarto, statsmodels</p>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="presentation_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="presentation_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="presentation_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="presentation_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': true,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': true,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
