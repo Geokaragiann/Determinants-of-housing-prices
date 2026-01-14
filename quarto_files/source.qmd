@@ -187,44 +187,60 @@ $$VIF = \frac{1}{1 - R^2}$$
 
 Where $R^2$ is the R-squared of the regression of the explanatory variable on all other explanatory variables. \autoref{tbl:vif-results} presents the VIF test results.
 
-\begin{table}[h]
-\centering
-\caption{Variance Inflation Factor (VIF) Test Results}
-\label{tbl:vif-results}
-\begin{tabular}{lc}
-\toprule
-Variable & VIF \\
-\midrule
-\rowcolor{lightgray}
-PTRATIO & 94.37 \\
-\rowcolor{lightgray}
-RM & 91.79 \\
-\rowcolor{lightgray}
-NOX & 77.59 \\
-\rowcolor{lightgray}
-TAX & 57.59 \\
-\rowcolor{lightgray}
-AGE & 22.10 \\
-\rowcolor{lightgray}
-B & 20.42 \\
-\rowcolor{lightgray}
-DIS & 14.70 \\
-\rowcolor{lightgray}
-INDUS & 14.36 \\
-\rowcolor{lightgray}
-RAD & 13.76 \\
-\rowcolor{lightgray}
-LSTAT & 12.07 \\
-ZN & 2.81 \\
-CRIM & 2.01 \\
-CHAS & 1.14 \\
-\midrule
-\multicolumn{2}{l}{\textit{Note: Variables with VIF $\geq$ 10 (highlighted) indicate high multicollinearity.}} \\
-\bottomrule
-\end{tabular}
-\end{table}
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 
-While multicollinearity typically inflates the variance of OLS coefficient estimates, thereby reducing their precision and potentially affecting statistical significance, most of our coefficient estimates remain statistically significant. The notable exceptions are the INDUS and CHAS variables, with p-values of 0.525 and 0.255, respectively. At the 95\% confidence level (where $|t|>1.966$), we fail to reject the null hypothesis that these coefficients are equal to zero, suggesting that these variables do not have a statistically significant effect on the dependent variable. It is also important to note that a high VIF, like in the case of INDUS, doesn't tell us the variable is irrelevant. It only tells us that the standard error is inflated. 
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+X_with_const = sm.add_constant(X)
+
+# Calculate VIF
+vif_data = pd.DataFrame()
+vif_data["Variable"] = X.columns
+vif_data["VIF"] = [variance_inflation_factor(X_with_const.values, i+1) for i in range(len(X.columns))]
+
+# Sort by VIF
+vif_data = vif_data.sort_values('VIF', ascending=False)
+
+# Display results as a LaTeX table
+print("\\begin{table}[h]")
+print("\\centering")
+print("\\caption{Variance Inflation Factor (VIF) Test Results}")
+print("\\label{tbl:vif-results}")
+print("\\begin{tabular}{lcc}")
+print("\\toprule")
+print("Variable & VIF & Level \\\\")
+print("\\midrule")
+
+for _, row in vif_data.iterrows():
+    var = row['Variable']
+    vif = row['VIF']
+    concern = "High" if vif >= 10 else "Mod." if vif >= 5 else "Low"
+    
+    # Highlight high multicollinearity rows if needed
+    if vif >= 5:
+        print(f"\\rowcolor{{lightgray}} {var} & {vif:.2f} & {concern} \\\\")
+    else:
+        print(f"{var} & {vif:.2f} & {concern} \\\\")
+
+print("\\midrule")
+print("\\multicolumn{3}{l}{\\textit{Note: Variables with VIF $\\geq$ 10 indicate high multicollinearity.}} \\\\")
+print("\\bottomrule")
+print("\\end{tabular}")
+print("\\end{table}")
+```
+
+While multicollinearity typically inflates the variance of OLS coefficient estimates, thereby reducing their precision and potentially affecting statistical significance, most of our coefficient estimates remain statistically significant. The notable exceptions are the INDUS and CHAS variables, with p-values of 0.525 and 0.255, respectively. At the 95\% confidence level (where $|t|>1.966$), we fail to reject the null hypothesis that these coefficients are equal to zero, suggesting that these variables do not have a statistically significant effect on the dependent variable. It is also important to note that a high VIF, like in the case of TAX or RAD, doesn't tell us the variable is irrelevant. It only tells us that the standard error is inflated. 
 
 What should we do then? Should we drop the insignificant variables? The answer in our case is no, because economic theory tells us that industrial areas typically have lower housing values due to pollution, noise, and aesthetics, in the case of INDUS. In the case of CHAS, waterfront/river views are often priced as amenities. We can't reasonably assume that these variables are irrelevant, and dropping them would potentially introduce bias to all our estimators (Wooldridge, 2016).
 

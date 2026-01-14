@@ -12,29 +12,14 @@ format:
     smaller: true
     scrollable: true
     fig-align: center
+    center: true
+    width: 1920
+    height: 1080
+    margin: 0.02
     css: presentation-style.css
 ---
 
 <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-
-## Why Housing Prices Matter {.center}
-
-::: {.incremental}
-- **Economic indicator**: Reflects health of local and national economies
-- **Social barometer**: Indicates community conditions
-- **Policy relevance**: Essential for policymakers, urban planners, investors
-- **Personal wealth**: Housing is often the largest asset for households
-:::
-
-## Boston as a Case Study
-
-- One of the oldest and most economically significant U.S. cities
-- Complex housing market with diverse influencing factors:
-  - Historical development patterns
-  - Proximity to employment centers
-  - Environmental quality
-  - Neighborhood characteristics
-- Classic dataset from Harrison & Rubinfeld (1978)
 
 ## Research Objectives
 
@@ -50,60 +35,63 @@ format:
 ::: {.column width="50%"}
 **Challenges Addressed**
 
-- Multicollinearity
-- Heteroscedasticity
-- Influential observations
-- Residual normality
+- Address Multicollinearity
+- Account for Heteroscedasticity
+- Handle Influential observations
+- Ensure Residual normality
 :::
 :::
 
 ## Dataset Overview
 
 | Attribute | Value |
-|:----------|:------|
+|:---------:|:-----:|
 | **Source** | Boston Housing Dataset (Harrison & Rubinfeld, 1978) |
 | **Original sample** | 506 census tracts, 14 variables |
-| **Missing values removed** | 13 rows |
+| **Missing values removed** | 112 rows |
 | **Capped values removed** | 16 rows (MEDV = 50) |
 | **Final sample** | 382 observations |
 
 ## Variables in the Model
 
 ::: {.columns}
-::: {.column width="50%"}
+::: {.column width="33%"}
 **Dependent Variable**
 
-- MEDV: Median home value ($1000s)
+- **MEDV**: Median home value ($1000's)
 
 **Neighborhood**
 
-- CRIM: Crime rate
-- ZN: Residential zoning
-- INDUS: Non-retail business
-- CHAS: Charles River proximity
-- LSTAT: Lower status population
-
-**Environmental**
-
-- NOX: Nitric oxide concentration
+- **CRIM**: Per capita crime rate
+- **ZN**: Residential zoning (>25k sq.ft.)
+- **INDUS**: Non-retail business acres
+- **CHAS**: Charles River dummy
+- **LSTAT**: % lower status population
 :::
 
-::: {.column width="50%"}
-**Property**
+::: {.column width="33%"}
+**Property Attributes**
 
-- RM: Average rooms per dwelling
-- AGE: Pre-1940 construction
-
-**Location & Services**
-
-- DIS: Distance to employment
-- RAD: Highway accessibility
-- TAX: Property tax rate
-- PTRATIO: Pupil-teacher ratio
+- **RM**: Avg. rooms per dwelling
+- **AGE**: Built prior to 1940 (%)
 
 **Demographics**
 
-- B: African American proportion
+- **B**: African American proportion
+  - formula: $1000(Bk - 0.63)^2$
+:::
+
+::: {.column width="33%"}
+**Location & Services**
+
+- **DIS**: Distance to employment
+- **RAD**: Highway accessibility index
+- **TAX**: Property-tax rate ($10k)
+- **PTRATIO**: Pupil-teacher ratio
+
+**Environmental Quality**
+
+- **NOX**: Nitric oxides concentration
 :::
 :::
 
@@ -181,23 +169,23 @@ var data = [{{
 }}];
 
 var layout = {{
-    title: {{text: '', font: {{size: 16, color: '#ffffff', family: 'Arial'}}}},
+    title: {{text: '', font: {{size: 20, color: '#ffffff', family: 'Arial'}}}},
     xaxis: {{
         side: 'bottom', 
         tickangle: -45, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        tickfont: {{color: '#ffffff', size: 14}},
         showgrid: false,
         titlefont: {{color: '#ffffff'}}
     }},
     yaxis: {{
         autorange: 'reversed', 
-        tickfont: {{color: '#ffffff', size: 11}},
+        tickfont: {{color: '#ffffff', size: 14}},
         showgrid: false,
         titlefont: {{color: '#ffffff'}}
     }},
-    width: 900,
-    height: 520,
-    margin: {{l: 90, r: 90, t: 30, b: 110}},
+    width: 1200,
+    height: 700,
+    margin: {{l: 120, r: 120, t: 40, b: 140}},
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {{color: '#ffffff'}},
@@ -209,57 +197,40 @@ Plotly.newPlot('correlation-heatmap', data, layout, {{responsive: true, displayM
 """)
 ```
 
-## OLS Regression Framework
+## Multicollinearity
 
-**Model Specification:**
+**Problem Identified:**
 
-::: {style="color: #ffffff;"}
-$$MEDV = \beta_0 + \beta_1 CRIM + \beta_2 ZN + ... + \beta_{13} LSTAT + \varepsilon$$
-:::
+- High correlation between **TAX** (property tax rate) and **RAD** (highway accessibility)
+- Under these circumstances, our model will exhibit **multicollinearity**
 
-**Estimation Method:** Ordinary Least Squares (OLS)
+**Theoretical Framework (Wooldridge, 2016):**
 
-**Diagnostic Tests:**
+- If we drop **RAD**, our OLS estimator for **TAX** would be **biased**
+- However, if we can reasonably assume that the coefficient of **RAD equals zero**, we can drop it without introducing bias
+- The same logic applies the other way around (dropping TAX, keeping RAD)
 
-| Test | Purpose |
-|:-----|:--------|
-| Variance Inflation Factor (VIF) | Multicollinearity |
-| Breusch-Pagan | Heteroscedasticity |
-| Cook's Distance | Influential observations |
-| Kolmogorov-Smirnov | Residual normality |
 
-## Main Results: Significant Variables
+## OLS Regression
 
 ::: {.columns}
-::: {.column width="50%"}
-**Positive Effects**
+::: {.column width="45%"}
+**Model Specification:**
 
-- **RM** (Rooms): More rooms → Higher prices
-- **CHAS** (River): Proximity → Higher prices
-- **B**: Higher proportion → Higher prices
+::: {style="color: #ffffff; font-size: 0.9em;"}
+$$MEDV = \beta_0 + \beta_1 CRIM + ... + \beta_{13} LSTAT + \varepsilon$$
 :::
 
-::: {.column width="50%"}
-**Negative Effects**
+**Estimation:** Ordinary Least Squares (OLS)
 
-- **LSTAT**: Lower status → Lower prices
-- **CRIM**: Crime → Lower prices
-- **NOX**: Pollution → Lower prices
-- **DIS**: Distance → Lower prices
-- **PTRATIO**: Larger classes → Lower prices
-- **TAX**: Higher taxes → Lower prices
-:::
-:::
-
-## Standardized Beta Coefficients
+**Model Summary:**
 
 ```{python}
 #| echo: false
+#| output: asis
 import pandas as pd
 import numpy as np
 import statsmodels.api as sm
-from statsmodels.stats.outliers_influence import OLSInfluence
-from IPython.display import Markdown
 
 # Load and clean data
 raw_dataset = pd.read_csv('../HousingData.csv')
@@ -271,53 +242,207 @@ X = clean_data.drop('MEDV', axis=1)
 y = clean_data['MEDV']
 X_with_const = sm.add_constant(X)
 
-# Run original OLS
-model_original = sm.OLS(y, X_with_const).fit()
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
 
-# Calculate Cook's Distance and remove outliers
-influence = OLSInfluence(model_original)
-cooks_d = np.array(influence.cooks_distance[0])
-threshold = 4 / len(y)
-influential_idx = np.where(cooks_d > threshold)[0]
+# Model summary statistics
+print("| Statistic | Value |")
+print("|:----------|------:|")
+print(f"| Observations | {len(y)} |")
+print(f"| R-squared | {model.rsquared:.3f} |")
+print(f"| Adj. R-squared | {model.rsquared_adj:.3f} |")
+print(f"| F-stat | {model.fvalue:.1f} (p={model.f_pvalue:.1e}) |")
+```
 
-clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
-X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
-y_clean = clean_data_no_outliers['MEDV']
+**Key Findings:**
 
-# Standardize for final model
-X_std = (X_clean - X_clean.mean()) / X_clean.std()
-y_std = (y_clean - y_clean.mean()) / y_clean.std()
-model_std = sm.OLS(y_std, X_std).fit()
+- **TAX** and **RAD** are significant (p < 0.001)
+- $|t| > 2.589$ (99% confidence level)
+:::
 
-# Get and sort standardized betas
-std_betas = model_std.params
-std_betas_sorted = std_betas.reindex(std_betas.abs().sort_values(ascending=False).index)
+::: {.column width="55%"}
+**Full Regression Results:**
 
-# Create markdown table
-table = "| Rank | Variable | Standardized β | Interpretation |\n"
-table += "|:----:|:---------|:--------------:|:---------------|\n"
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
 
-interpretations = {
-    'LSTAT': 'Strong negative',
-    'RM': 'Strong positive',
-    'DIS': 'Moderate negative',
-    'PTRATIO': 'Moderate negative',
-    'NOX': 'Moderate negative',
-    'CRIM': 'Moderate negative',
-    'B': 'Moderate positive',
-    'TAX': 'Weak negative',
-    'RAD': 'Weak positive',
-    'ZN': 'Weak positive',
-    'CHAS': 'Weak positive',
-    'AGE': 'Weak negative',
-    'INDUS': 'Weak negative'
-}
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
 
-for rank, (var, beta) in enumerate(std_betas_sorted.items(), 1):
-    interp = interpretations.get(var, '')
-    table += f"| {rank} | {var} | {beta:.4f} | {interp} |\n"
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
 
-Markdown(table)
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Create results table - all variables
+print("| Variable | Coef. | t-stat | P-val |")
+print("|:---------|------:|-------:|-----:|")
+print(f"| Constant | {model.params['const']:.3f} | {model.tvalues['const']:.2f} | {model.pvalues['const']:.3f} |")
+
+# All variables
+variables_list = list(X.columns)
+for var in variables_list:
+    coef = model.params[var]
+    tval = model.tvalues[var]
+    pval = model.pvalues[var]
+    print(f"| {var} | {coef:.3f} | {tval:.2f} | {pval:.3f} |")
+```
+:::
+:::
+
+## Variance Inflation Factor (VIF) Test
+
+::: {.columns}
+::: {.column width="45%"}
+The VIF test measures how much the variance of an estimator is inflated by multicollinearity.
+
+$$VIF = \frac{1}{1 - R^2}$$
+
+**Decision:** Retained all variables following Wooldridge (2016).
+
+- TAX and RAD are theoretically relevant and significant.
+- Dropping variables would introduce omitted variable bias.
+- INDUS and CHAS remain due to theoretical relevance.
+:::
+
+::: {.column width="55%"}
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+X_with_const = sm.add_constant(X)
+
+# Calculate VIF
+vif_data = pd.DataFrame()
+vif_data["Variable"] = X.columns
+vif_data["VIF"] = [variance_inflation_factor(X_with_const.values, i+1) for i in range(len(X.columns))]
+
+# Sort by VIF
+vif_data = vif_data.sort_values('VIF', ascending=False)
+
+print("| Variable | VIF | Level |")
+print("|:---------|----:|:------|")
+for _, row in vif_data.iterrows():
+    concern = "High" if row['VIF'] >= 10 else "Mod." if row['VIF'] >= 5 else "Low"
+    print(f"| {row['Variable']} | {row['VIF']:.1f} | {concern} |")
+```
+:::
+:::
+
+## Spatial Autocorrelation Test
+
+While spatial autocorrelation likely exists, this dataset contains no spatial identifiers. We use the Durbin-Watson test as a proxy by sorting data by DIS (distance to employment centers).
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.stattools import durbin_watson
+
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Sort by DIS (ascending - closest to employment centers first)
+clean_data_sorted = clean_data.sort_values('DIS').reset_index(drop=True)
+
+# Prepare regression data
+X = clean_data_sorted.drop('MEDV', axis=1)
+y = clean_data_sorted['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Calculate Durbin-Watson statistic
+dw_statistic = durbin_watson(model.resid)
+
+# Determine interpretation
+if dw_statistic < 1.5:
+    interpretation = "Evidence of positive autocorrelation"
+elif dw_statistic > 2.5:
+    interpretation = "Evidence of negative autocorrelation"
+else:
+    interpretation = "No significant autocorrelation detected"
+
+print("| Statistic | Value |")
+print("|:----------|------:|")
+print(f"| Durbin-Watson Statistic | {dw_statistic:.4f} |")
+print(f"| Interpretation | {interpretation} |")
+print()
+print(f"*Note: DW ranges from 0 to 4. Values close to 2 indicate no autocorrelation.*")
+```
+
+## Heteroscedasticity
+
+We test for heteroscedasticity using the Breusch-Pagan test. The null hypothesis is that error variance is constant (homoscedasticity).
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.diagnostic import het_breuschpagan
+
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
+
+# Perform Breusch-Pagan test
+bp_test = het_breuschpagan(model.resid, X_with_const)
+
+# Extract test statistics
+bp_lm_statistic = bp_test[0]
+bp_lm_pvalue = bp_test[1]
+bp_f_statistic = bp_test[2]
+bp_f_pvalue = bp_test[3]
+
+print("| Test Statistic | Value | p-value |")
+print("|:---------------|------:|--------:|")
+print(f"| Lagrange Multiplier (LM) | {bp_lm_statistic:.4f} | {bp_lm_pvalue:.6f} |")
+print(f"| F-statistic | {bp_f_statistic:.4f} | {bp_f_pvalue:.6f} |")
+print()
+
+# Interpretation
+if bp_lm_pvalue < 0.05:
+    print(f"**Reject H₀** at 5% significance level (p = {bp_lm_pvalue:.6f} < 0.05).")
+    print("Evidence of heteroscedasticity detected.")
+else:
+    print(f"**Fail to reject H₀** at 5% significance level (p = {bp_lm_pvalue:.6f} ≥ 0.05).")
+    print("No evidence of heteroscedasticity. Error variance appears constant (homoscedastic).")
 ```
 
 ## Residual Plot: Testing Heteroscedasticity
@@ -346,13 +471,6 @@ standardized_residuals = (residuals / np.sqrt(model.mse_resid)).tolist()
 
 # Create hover text
 hover_text = [f'Fitted: {f:.2f}<br>Residual: {r:.2f}' for f, r in zip(fitted_values, standardized_residuals)]
-
-# Custom colorscale - teal to coral
-custom_colorscale = [
-    [0.0, '#2d5a7b'],
-    [0.5, '#88c4d4'],
-    [1.0, '#c44536']
-]
 
 print(f"""
 <div id="residual-plot" style="width:100%; display:flex; justify-content:center;"></div>
@@ -416,20 +534,20 @@ var lowerLine = {{
 var layout = {{
     title: {{text: '', font: {{size: 14, color: '#ffffff', family: 'Arial'}}}},
     xaxis: {{
-        title: {{text: 'Fitted Values', font: {{color: '#ffffff', size: 13}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Fitted Values', font: {{color: '#ffffff', size: 16}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
     yaxis: {{
-        title: {{text: 'Standardized Residuals', font: {{color: '#ffffff', size: 13}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Standardized Residuals', font: {{color: '#ffffff', size: 16}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
-    width: 900,
-    height: 480,
-    margin: {{l: 80, r: 90, t: 30, b: 70}},
+    width: 1200,
+    height: 650,
+    margin: {{l: 100, r: 120, t: 40, b: 90}},
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {{color: '#ffffff'}},
@@ -442,58 +560,187 @@ Plotly.newPlot('residual-plot', [trace, zeroLine, upperLine, lowerLine], layout,
 """)
 ```
 
-## Multicollinearity: VIF Results
+**Interpretation:** Residuals are scattered around zero with roughly constant variance, suggesting homoscedasticity. However, several observations with standardized residuals greater than $|3|$ may indicate potential points of unusual influence.
 
-| Variable | VIF | Concern Level |
-|:---------|----:|:--------------|
-| PTRATIO | 94.37 | High |
-| RM | 91.79 | High |
-| NOX | 77.59 | High |
-| TAX | 57.59 | High |
-| RAD | 56.17 | High |
-| DIS | 13.90 | Moderate |
+## Influential Observations
 
-**Decision:** Retained all variables following Wooldridge (2016)
+We employ Cook's Distance to identify influential data points that might disproportionately affect the regression model.
 
-- Both TAX and RAD are theoretically relevant
-- Both are statistically significant
-- Dropping would introduce omitted variable bias
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
 
-## Outliers: Cook's Distance Analysis
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
 
-::: {.columns}
-::: {.column width="50%"}
-**Summary Statistics**
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
 
-| Metric | Value |
-|:-------|------:|
-| Total observations | 382 |
-| Threshold (4/n) | 0.0105 |
-| Influential observations | 27 |
-| Percentage | 7.1% |
-:::
+# Run OLS regression
+model = sm.OLS(y, X_with_const).fit()
 
-::: {.column width="50%"}
-**Decision**
+# Calculate Cook's Distance
+influence = OLSInfluence(model)
+cooks_d = np.array(influence.cooks_distance[0])
 
-- Remove 27 influential observations
+# Identify influential observations
+n = len(y)
+threshold_conservative = 4 / n
+threshold_strict = 1.0
+
+influential_conservative = np.where(cooks_d > threshold_conservative)[0]
+influential_strict = np.where(cooks_d > threshold_strict)[0]
+
+print("| Metric | Value |")
+print("|:-------|------:|")
+print(f"| Total observations | {n} |")
+print(f"| Conservative threshold (4/n) | {threshold_conservative:.4f} |")
+print(f"| Strict threshold | {threshold_strict:.4f} |")
+print(f"| Observations with Cook's D > 4/n | {len(influential_conservative)} |")
+print(f"| Observations with Cook's D > 1 | {len(influential_strict)} |")
+```
+
+**Decision:** Remove 27 influential observations (Cook's D > 4/n)
+
 - These disproportionately affect estimates
 - Improves model robustness
 - Sample reduced to 355 observations
-:::
-:::
 
-## Impact of Removing Outliers
+## Impact of Removing Influential Observations
 
-| Aspect | With Outliers | Without Outliers | Change |
-|:-------|:-------------:|:----------------:|:------:|
-| Observations | 382 | 355 | -27 |
-| R-squared | 0.801 | 0.850 | +0.049 |
-| CHAS p-value | 0.074 | 0.033 | Significant! |
-| LSTAT coefficient | -0.5187 | -0.4989 | -3.8% |
-| RM coefficient | 4.0291 | 4.3655 | +8.3% |
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
 
-**Key Finding:** CHAS (Charles River proximity) becomes statistically significant after removing outliers
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without influential observations
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_with_const = sm.add_constant(X_clean)
+
+# Run OLS regression without influential observations
+model_clean = sm.OLS(y_clean, X_clean_with_const).fit()
+
+print("| Aspect | With Influential Observations | Without Influential Observations | Change |")
+print("|:-------|:-----------------------------:|:--------------------------------:|:------:|")
+print(f"| Observations | {len(y)} | {len(y_clean)} | -{len(influential_idx)} |")
+print(f"| R-squared | {model_original.rsquared:.3f} | {model_clean.rsquared:.3f} | +{model_clean.rsquared - model_original.rsquared:.3f} |")
+print(f"| CHAS p-value | {model_original.pvalues['CHAS']:.3f} | {model_clean.pvalues['CHAS']:.3f} | {model_clean.pvalues['CHAS'] - model_original.pvalues['CHAS']:+.3f} |")
+print(f"| LSTAT coefficient | {model_original.params['LSTAT']:.4f} | {model_clean.params['LSTAT']:.4f} | {(model_clean.params['LSTAT'] - model_original.params['LSTAT'])/model_original.params['LSTAT']*100:.1f}% |")
+print(f"| RM coefficient | {model_original.params['RM']:.4f} | {model_clean.params['RM']:.4f} | {(model_clean.params['RM'] - model_original.params['RM'])/model_original.params['RM']*100:.1f}% |")
+```
+
+**Key Finding:** CHAS (Charles River proximity) becomes statistically significant after removing influential observations.
+
+Since we have 27 observations with Cook's D $> \frac{4}{n}$, we ran the regression model again without these observations. The coefficients changed significantly, confirming the importance of addressing influential observations.
+
+## Normality of Residuals
+
+We test the normality of residuals using the Kolmogorov-Smirnov (KS) test. The null hypothesis is that residuals are normally distributed.
+
+```{python}
+#| echo: false
+#| output: asis
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from scipy import stats
+
+# Load and clean the data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data for original model
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS regression
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance to identify influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+n = len(y)
+threshold = 4 / n
+
+# Identify influential observations
+influential_idx = np.where(cooks_d > threshold)[0]
+
+# Create cleaned dataset without influential observations
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+
+# Prepare regression data without influential observations
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+X_clean_with_const = sm.add_constant(X_clean)
+
+# Run OLS regression without influential observations
+model_clean = sm.OLS(y_clean, X_clean_with_const).fit()
+
+# Get standardized residuals from both models
+residuals_original = np.array(model_original.resid)
+standardized_residuals_original = residuals_original / np.sqrt(model_original.mse_resid)
+
+residuals_clean = np.array(model_clean.resid)
+standardized_residuals_clean = residuals_clean / np.sqrt(model_clean.mse_resid)
+
+# Perform Kolmogorov-Smirnov test for normality for both models
+ks_statistic_original, ks_pvalue_original = stats.kstest(standardized_residuals_original, 'norm')
+ks_statistic_clean, ks_pvalue_clean = stats.kstest(standardized_residuals_clean, 'norm')
+
+print("| Model | KS Statistic | p-value | Conclusion |")
+print("|:------|:------------:|:-------:|:-----------|")
+reject_orig = "❌ Reject H₀ (not normal)" if ks_pvalue_original < 0.05 else "✓ Fail to reject H₀"
+reject_clean = "❌ Reject H₀ (not normal)" if ks_pvalue_clean < 0.05 else "✓ Fail to reject H₀"
+print(f"| With Influential Observations | {ks_statistic_original:.4f} | {ks_pvalue_original:.4f} | {reject_orig} |")
+print(f"| Without Influential Observations | {ks_statistic_clean:.4f} | {ks_pvalue_clean:.4f} | {reject_clean} |")
+```
+
+**Interpretation:**
+
+- Model with influential observations: p-value = 0.0026 < 0.05 → Reject H₀ (not normal)
+- Model without influential observations: p-value = 0.2049 > 0.05 → Fail to reject H₀
+- After removing influential observations, residuals approximate normal distribution
+- OLS inference is valid for the improved model
 
 ## Q-Q Plots: Normality Comparison
 
@@ -517,13 +764,13 @@ y = clean_data['MEDV']
 X_with_const = sm.add_constant(X)
 model_original = sm.OLS(y, X_with_const).fit()
 
-# Get outliers
+# Get influential observations
 influence = OLSInfluence(model_original)
 cooks_d = np.array(influence.cooks_distance[0])
 threshold = 4 / len(y)
 influential_idx = np.where(cooks_d > threshold)[0]
 
-# Model without outliers
+# Model without influential observations
 clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
 X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
 y_clean = clean_data_no_outliers['MEDV']
@@ -550,7 +797,7 @@ print(f"""
   <div id="qq-plot-clean"></div>
 </div>
 <script>
-// Q-Q Plot with outliers - coral/red theme
+// Q-Q Plot with influential observations - coral/red theme
 var trace1_orig = {{
     x: {json.dumps(osm_orig.tolist())},
     y: {json.dumps(osr_orig.tolist())},
@@ -576,24 +823,24 @@ var line1_orig = {{
 
 var layout1 = {{
     title: {{
-        text: '(a) With Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.003 (Reject H₀)</span>', 
-        font: {{size: 16, color: '#ffffff', family: 'Arial'}}
+        text: '(a) With Influential Observations<br><span style="font-size:14px;color:#ffffff;">KS p = 0.003 (Reject H₀)</span>', 
+        font: {{size: 20, color: '#ffffff', family: 'Arial'}}
     }},
     xaxis: {{
-        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 15}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
     yaxis: {{
-        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 15}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
-    width: 420,
-    height: 420,
-    margin: {{l: 70, r: 25, t: 70, b: 60}},
+    width: 550,
+    height: 550,
+    margin: {{l: 90, r: 30, t: 90, b: 80}},
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {{color: '#ffffff'}},
@@ -602,7 +849,7 @@ var layout1 = {{
 
 Plotly.newPlot('qq-plot-orig', [trace1_orig, line1_orig], layout1, {{responsive: true, displayModeBar: false}});
 
-// Q-Q Plot without outliers - teal/green theme
+// Q-Q Plot without influential observations - teal/green theme
 var trace1_clean = {{
     x: {json.dumps(osm_clean.tolist())},
     y: {json.dumps(osr_clean.tolist())},
@@ -628,24 +875,24 @@ var line1_clean = {{
 
 var layout2 = {{
     title: {{
-        text: '(b) Without Outliers<br><span style="font-size:12px;color:#ffffff;">KS p = 0.205 (Fail to Reject)</span>', 
-        font: {{size: 16, color: '#ffffff', family: 'Arial'}}
+        text: '(b) Without Influential Observations<br><span style="font-size:14px;color:#ffffff;">KS p = 0.205 (Fail to Reject)</span>', 
+        font: {{size: 20, color: '#ffffff', family: 'Arial'}}
     }},
     xaxis: {{
-        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Theoretical Quantiles', font: {{color: '#ffffff', size: 15}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
     yaxis: {{
-        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 12}}}}, 
-        tickfont: {{color: '#ffffff', size: 11}},
+        title: {{text: 'Sample Quantiles', font: {{color: '#ffffff', size: 15}}}}, 
+        tickfont: {{color: '#ffffff', size: 14}},
         gridcolor: 'rgba(255,255,255,0.1)',
         zerolinecolor: 'rgba(255,255,255,0.2)'
     }},
-    width: 420,
-    height: 420,
-    margin: {{l: 70, r: 25, t: 70, b: 60}},
+    width: 550,
+    height: 550,
+    margin: {{l: 90, r: 30, t: 90, b: 80}},
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
     font: {{color: '#ffffff'}},
@@ -657,18 +904,76 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {{responsi
 """)
 ```
 
-## Normality Test Results
+**Visual Confirmation:** Q-Q plots confirm KS test findings. Panel (a) shows significant deviations from normality, while panel (b) demonstrates marked improvement after removing influential observations.
 
-| Model | KS Statistic | p-value | Conclusion |
-|:------|:------------:|:-------:|:-----------|
-| With Outliers | 0.0631 | 0.0026 | ❌ Reject H₀ (not normal) |
-| Without Outliers | 0.0404 | 0.2049 | ✓ Fail to reject H₀ |
+## Standardized Beta Coefficients
 
-**Interpretation:**
+```{python}
+#| echo: false
+import pandas as pd
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import OLSInfluence
+from IPython.display import Markdown
 
-- After removing outliers, residuals approximate normal distribution
-- OLS inference is valid for the improved model
-- Standard errors and confidence intervals are reliable
+# Load and clean data
+raw_dataset = pd.read_csv('../HousingData.csv')
+clean_data = raw_dataset.dropna()
+clean_data = clean_data[clean_data['MEDV'] < 50]
+
+# Prepare regression data
+X = clean_data.drop('MEDV', axis=1)
+y = clean_data['MEDV']
+X_with_const = sm.add_constant(X)
+
+# Run original OLS
+model_original = sm.OLS(y, X_with_const).fit()
+
+# Calculate Cook's Distance and remove influential observations
+influence = OLSInfluence(model_original)
+cooks_d = np.array(influence.cooks_distance[0])
+threshold = 4 / len(y)
+influential_idx = np.where(cooks_d > threshold)[0]
+
+clean_data_no_outliers = clean_data.drop(clean_data.index[influential_idx]).reset_index(drop=True)
+X_clean = clean_data_no_outliers.drop('MEDV', axis=1)
+y_clean = clean_data_no_outliers['MEDV']
+
+# Standardize for final model
+X_std = (X_clean - X_clean.mean()) / X_clean.std()
+y_std = (y_clean - y_clean.mean()) / y_clean.std()
+model_std = sm.OLS(y_std, X_std).fit()
+
+# Get and sort standardized betas
+std_betas = model_std.params
+std_betas_sorted = std_betas.reindex(std_betas.abs().sort_values(ascending=False).index)
+
+# Create markdown table
+table = "| Rank | Variable | Standardized β | Interpretation |\n"
+table += "|:----:|:---------|:--------------:|:---------------|\n"
+
+interpretations = {
+    'LSTAT': 'Strong negative',
+    'RM': 'Strong positive',
+    'DIS': 'Moderate negative',
+    'PTRATIO': 'Moderate negative',
+    'NOX': 'Moderate negative',
+    'CRIM': 'Moderate negative',
+    'B': 'Moderate positive',
+    'TAX': 'Weak negative',
+    'RAD': 'Weak positive',
+    'ZN': 'Weak positive',
+    'CHAS': 'Weak positive',
+    'AGE': 'Weak negative',
+    'INDUS': 'Weak negative'
+}
+
+for rank, (var, beta) in enumerate(std_betas_sorted.items(), 1):
+    interp = interpretations.get(var, '')
+    table += f"| {rank} | {var} | {beta:.4f} | {interp} |\n"
+
+Markdown(table)
+```
 
 ## Key Determinants Identified
 
@@ -703,7 +1008,7 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {{responsi
 ## Main Takeaways
 
 ::: {.incremental}
-1. **Robust model specification matters** — Removing outliers significantly improved results
+1. **Robust model specification matters** — Removing influential observations significantly improved results
 
 2. **Neighborhood characteristics are crucial** — LSTAT is the strongest predictor
 
@@ -720,26 +1025,25 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {{responsi
 
 ::: {.columns}
 ::: {.column width="50%"}
-**Limitations**
+**Current Limitations**
 
-- Data from 1978 — market dynamics changed
+- Data from 1978 — Market dynamics have changed
 - No spatial identifiers for formal tests
 - Focus on relationships, not prediction
-- Cross-sectional data only
+- Cross-sectional data only (no time series)
 :::
 
 ::: {.column width="50%"}
 **Future Directions**
 
-- Spatial econometric methods
-- More recent data
-- Non-linear relationships
-- Interaction effects
-- Machine learning comparison
+- Apply spatial econometric methods
+- Use more recent housing datasets
+- Investigate non-linear relationships
+- Analyze Machine learning comparisons
 :::
 :::
 
-## Thank You! {.center}
+## Thank You!
 
 ### Questions?
 
