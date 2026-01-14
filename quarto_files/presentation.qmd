@@ -27,18 +27,18 @@ format:
 ::: {.column width="50%"}
 **Goals**
 
-- Identify key determinants of housing prices
-- Quantify relationships using econometrics
-- Provide robust estimates for inference
+- Identify key determinants of housing prices.
+- Quantify relationships using econometrics.
+- Provide robust estimates for inference.
 :::
 
 ::: {.column width="50%"}
 **Challenges Addressed**
 
-- Address Multicollinearity
-- Account for Heteroscedasticity
-- Handle Influential observations
-- Ensure Residual normality
+- Address Multicollinearity.
+- Account for Heteroscedasticity.
+- Handle Influential observations.
+- Ensure Residual normality.
 :::
 :::
 
@@ -58,40 +58,40 @@ format:
 ::: {.column width="33%"}
 **Dependent Variable**
 
-- **MEDV**: Median home value ($1000's)
+- **MEDV**: Median home value ($1000's).
 
 **Neighborhood**
 
-- **CRIM**: Per capita crime rate
-- **ZN**: Residential zoning (>25k sq.ft.)
-- **INDUS**: Non-retail business acres
-- **CHAS**: Charles River dummy
-- **LSTAT**: % lower status population
+- **CRIM**: Per capita crime rate.
+- **ZN**: Residential zoning (>25k sq.ft.).
+- **INDUS**: Non-retail business acres.
+- **CHAS**: Charles River dummy.
+- **LSTAT**: % lower status population.
 :::
 
 ::: {.column width="33%"}
 **Property Attributes**
 
-- **RM**: Avg. rooms per dwelling
-- **AGE**: Built prior to 1940 (%)
+- **RM**: Avg. rooms per dwelling.
+- **AGE**: Built prior to 1940 (%).
 
 **Demographics**
 
-- **B**: African American proportion
+- **B**: African American proportion.
   - formula: $1000(Bk - 0.63)^2$
 :::
 
 ::: {.column width="33%"}
 **Location & Services**
 
-- **DIS**: Distance to employment
-- **RAD**: Highway accessibility index
-- **TAX**: Property-tax rate ($10k)
-- **PTRATIO**: Pupil-teacher ratio
+- **DIS**: Distance to employment.
+- **RAD**: Highway accessibility index.
+- **TAX**: Property-tax rate ($10k).
+- **PTRATIO**: Pupil-teacher ratio.
 
 **Environmental Quality**
 
-- **NOX**: Nitric oxides concentration
+- **NOX**: Nitric oxides concentration.
 :::
 :::
 
@@ -201,14 +201,14 @@ Plotly.newPlot('correlation-heatmap', data, layout, {{responsive: true, displayM
 
 **Problem Identified:**
 
-- High correlation between **TAX** (property tax rate) and **RAD** (highway accessibility)
-- Under these circumstances, our model will exhibit **multicollinearity**
+- High correlation between **TAX** (property tax rate) and **RAD** (highway accessibility).
+- Under these circumstances, our model will exhibit **multicollinearity**.
 
 **Theoretical Framework (Wooldridge, 2016):**
 
-- If we drop **RAD**, our OLS estimator for **TAX** would be **biased**
-- However, if we can reasonably assume that the coefficient of **RAD equals zero**, we can drop it without introducing bias
-- The same logic applies the other way around (dropping TAX, keeping RAD)
+- If we drop **RAD**, our OLS estimator for **TAX** would be **biased**.
+- However, if we can reasonably assume that the coefficient of **RAD equals zero**, we can drop it without introducing bias.
+- The same logic applies the other way around (dropping TAX, keeping RAD).
 
 
 ## OLS Regression
@@ -256,8 +256,8 @@ print(f"| F-stat | {model.fvalue:.1f} (p={model.f_pvalue:.1e}) |")
 
 **Key Findings:**
 
-- **TAX** and **RAD** are significant (p < 0.001)
-- $|t| > 2.589$ (99% confidence level)
+- **TAX** and **RAD** are significant (p < 0.001).
+- $|t| > 2.589$ (99% confidence level).
 :::
 
 ::: {.column width="55%"}
@@ -610,9 +610,9 @@ print(f"| Observations with Cook's D > 1 | {len(influential_strict)} |")
 
 **Decision:** Remove 27 influential observations (Cook's D > 4/n)
 
-- These disproportionately affect estimates
-- Improves model robustness
-- Sample reduced to 355 observations
+- These disproportionately affect estimates.
+- Improves model robustness.
+- Sample reduced to 355 observations.
 
 ## Impact of Removing Influential Observations
 
@@ -737,10 +737,10 @@ print(f"| Without Influential Observations | {ks_statistic_clean:.4f} | {ks_pval
 
 **Interpretation:**
 
-- Model with influential observations: p-value = 0.0026 < 0.05 → Reject H₀ (not normal)
-- Model without influential observations: p-value = 0.2049 > 0.05 → Fail to reject H₀
-- After removing influential observations, residuals approximate normal distribution
-- OLS inference is valid for the improved model
+- Model with influential observations: p-value = 0.0026 < 0.05 → Reject H₀ (not normal).
+- Model without influential observations: p-value = 0.2049 > 0.05 → Fail to reject H₀.
+- After removing influential observations, residuals approximate normal distribution.
+- OLS inference is valid for the improved model.
 
 ## Q-Q Plots: Normality Comparison
 
@@ -1008,17 +1008,17 @@ Markdown(table)
 ## Main Takeaways
 
 ::: {.incremental}
-1. **Robust model specification matters** — Removing influential observations significantly improved results
+1. **Robust model specification matters**; removing influential observations significantly improved results.
 
-2. **Neighborhood characteristics are crucial** — LSTAT is the strongest predictor
+2. **Neighborhood characteristics are crucial**; LSTAT is the strongest predictor.
 
-3. **Property size matters** — More rooms = higher prices
+3. **Property size matters**; more rooms = higher prices.
 
-4. **Environmental quality affects values** — Pollution has negative impact
+4. **Environmental quality affects values**; pollution has negative impact.
 
-5. **Location amenities become significant** after proper model specification (CHAS)
+5. **Location amenities become significant** after proper model specification (CHAS).
 
-6. **Final model satisfies OLS assumptions** — Valid for inference
+6. **Final model satisfies OLS assumptions**; valid for inference.
 :::
 
 ## Limitations & Future Research
@@ -1027,19 +1027,15 @@ Markdown(table)
 ::: {.column width="50%"}
 **Current Limitations**
 
-- Data from 1978 — Market dynamics have changed
-- No spatial identifiers for formal tests
-- Focus on relationships, not prediction
-- Cross-sectional data only (no time series)
+- Data from 1978; market dynamics have changed.
+- No spatial identifiers for formal tests.
 :::
 
 ::: {.column width="50%"}
 **Future Directions**
 
-- Apply spatial econometric methods
-- Use more recent housing datasets
-- Investigate non-linear relationships
-- Analyze Machine learning comparisons
+- Apply spatial econometric methods.
+- Use more recent housing datasets.
 :::
 :::
 
@@ -1049,8 +1045,8 @@ Markdown(table)
 
 <br>
 
-**Contact:** Georgios Karagiannidis
+**Contact:** Geokaragiann@outlook.com
 
 **Data Source:** Harrison, D. and Rubinfeld, D.L. (1978)
 
-**Tools:** Python, Quarto, statsmodels
+**Tools:** Python, Quarto

@@ -73,7 +73,7 @@
 
 ### B (African American Proportion)
 - **Definition**: $1000(Bk - 0.63)^2$, where Bk is proportion of African Americans by town
-- **What 1.2 means**: This is a transformed variable. B = 1.2 means $1,200 × (proportion - 0.63)^2
+- **What 1.2 means**: This is a transformed variable. 1.2 = $1,000 × (proportion - 0.63)^2
 - **Example from dataset**: Values range from ~0.32 to 396.9
 - **Interpretation**: Higher B values (when proportion differs from 63%) associated with higher prices (coefficient: +0.009)
 

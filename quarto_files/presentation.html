@@ -153,17 +153,17 @@ Georgios Karagiannidis
 <div class="column" style="width:50%;">
 <p><strong>Goals</strong></p>
 <ul>
-<li>Identify key determinants of housing prices</li>
-<li>Quantify relationships using econometrics</li>
-<li>Provide robust estimates for inference</li>
+<li>Identify key determinants of housing prices.</li>
+<li>Quantify relationships using econometrics.</li>
+<li>Provide robust estimates for inference.</li>
 </ul>
 </div><div class="column" style="width:50%;">
 <p><strong>Challenges Addressed</strong></p>
 <ul>
-<li>Address Multicollinearity</li>
-<li>Account for Heteroscedasticity</li>
-<li>Handle Influential observations</li>
-<li>Ensure Residual normality</li>
+<li>Address Multicollinearity.</li>
+<li>Account for Heteroscedasticity.</li>
+<li>Handle Influential observations.</li>
+<li>Ensure Residual normality.</li>
 </ul>
 </div></div>
 </section>
@@ -206,25 +206,25 @@ Georgios Karagiannidis
 <div class="column" style="width:33%;">
 <p><strong>Dependent Variable</strong></p>
 <ul>
-<li><strong>MEDV</strong>: Median home value ($1000’s)</li>
+<li><strong>MEDV</strong>: Median home value ($1000’s).</li>
 </ul>
 <p><strong>Neighborhood</strong></p>
 <ul>
-<li><strong>CRIM</strong>: Per capita crime rate</li>
-<li><strong>ZN</strong>: Residential zoning (&gt;25k sq.ft.)</li>
-<li><strong>INDUS</strong>: Non-retail business acres</li>
-<li><strong>CHAS</strong>: Charles River dummy</li>
-<li><strong>LSTAT</strong>: % lower status population</li>
+<li><strong>CRIM</strong>: Per capita crime rate.</li>
+<li><strong>ZN</strong>: Residential zoning (&gt;25k sq.ft.).</li>
+<li><strong>INDUS</strong>: Non-retail business acres.</li>
+<li><strong>CHAS</strong>: Charles River dummy.</li>
+<li><strong>LSTAT</strong>: % lower status population.</li>
 </ul>
 </div><div class="column" style="width:33%;">
 <p><strong>Property Attributes</strong></p>
 <ul>
-<li><strong>RM</strong>: Avg. rooms per dwelling</li>
-<li><strong>AGE</strong>: Built prior to 1940 (%)</li>
+<li><strong>RM</strong>: Avg. rooms per dwelling.</li>
+<li><strong>AGE</strong>: Built prior to 1940 (%).</li>
 </ul>
 <p><strong>Demographics</strong></p>
 <ul>
-<li><strong>B</strong>: African American proportion
+<li><strong>B</strong>: African American proportion.
 <ul>
 <li>formula: <span class="math inline">\(1000(Bk - 0.63)^2\)</span></li>
 </ul></li>
@@ -232,14 +232,14 @@ Georgios Karagiannidis
 </div><div class="column" style="width:33%;">
 <p><strong>Location &amp; Services</strong></p>
 <ul>
-<li><strong>DIS</strong>: Distance to employment</li>
-<li><strong>RAD</strong>: Highway accessibility index</li>
-<li><strong>TAX</strong>: Property-tax rate ($10k)</li>
-<li><strong>PTRATIO</strong>: Pupil-teacher ratio</li>
+<li><strong>DIS</strong>: Distance to employment.</li>
+<li><strong>RAD</strong>: Highway accessibility index.</li>
+<li><strong>TAX</strong>: Property-tax rate ($10k).</li>
+<li><strong>PTRATIO</strong>: Pupil-teacher ratio.</li>
 </ul>
 <p><strong>Environmental Quality</strong></p>
 <ul>
-<li><strong>NOX</strong>: Nitric oxides concentration</li>
+<li><strong>NOX</strong>: Nitric oxides concentration.</li>
 </ul>
 </div></div>
 </section>
@@ -299,14 +299,14 @@ Plotly.newPlot('correlation-heatmap', data, layout, {responsive: true, displayMo
 <h2>Multicollinearity</h2>
 <p><strong>Problem Identified:</strong></p>
 <ul>
-<li>High correlation between <strong>TAX</strong> (property tax rate) and <strong>RAD</strong> (highway accessibility)</li>
-<li>Under these circumstances, our model will exhibit <strong>multicollinearity</strong></li>
+<li>High correlation between <strong>TAX</strong> (property tax rate) and <strong>RAD</strong> (highway accessibility).</li>
+<li>Under these circumstances, our model will exhibit <strong>multicollinearity</strong>.</li>
 </ul>
 <p><strong>Theoretical Framework (Wooldridge, 2016):</strong></p>
 <ul>
-<li>If we drop <strong>RAD</strong>, our OLS estimator for <strong>TAX</strong> would be <strong>biased</strong></li>
-<li>However, if we can reasonably assume that the coefficient of <strong>RAD equals zero</strong>, we can drop it without introducing bias</li>
-<li>The same logic applies the other way around (dropping TAX, keeping RAD)</li>
+<li>If we drop <strong>RAD</strong>, our OLS estimator for <strong>TAX</strong> would be <strong>biased</strong>.</li>
+<li>However, if we can reasonably assume that the coefficient of <strong>RAD equals zero</strong>, we can drop it without introducing bias.</li>
+<li>The same logic applies the other way around (dropping TAX, keeping RAD).</li>
 </ul>
 </section>
 <section id="ols-regression" class="slide level2 center">
@@ -347,8 +347,8 @@ Plotly.newPlot('correlation-heatmap', data, layout, {responsive: true, displayMo
 </table>
 <p><strong>Key Findings:</strong></p>
 <ul>
-<li><strong>TAX</strong> and <strong>RAD</strong> are significant (p &lt; 0.001)</li>
-<li><span class="math inline">\(|t| &gt; 2.589\)</span> (99% confidence level)</li>
+<li><strong>TAX</strong> and <strong>RAD</strong> are significant (p &lt; 0.001).</li>
+<li><span class="math inline">\(|t| &gt; 2.589\)</span> (99% confidence level).</li>
 </ul>
 </div><div class="column" style="width:55%;">
 <p><strong>Full Regression Results:</strong></p>
@@ -715,9 +715,9 @@ Plotly.newPlot('residual-plot', [trace, zeroLine, upperLine, lowerLine], layout,
 </table>
 <p><strong>Decision:</strong> Remove 27 influential observations (Cook’s D &gt; 4/n)</p>
 <ul>
-<li>These disproportionately affect estimates</li>
-<li>Improves model robustness</li>
-<li>Sample reduced to 355 observations</li>
+<li>These disproportionately affect estimates.</li>
+<li>Improves model robustness.</li>
+<li>Sample reduced to 355 observations.</li>
 </ul>
 </section>
 <section id="impact-of-removing-influential-observations" class="slide level2 center">
@@ -808,10 +808,10 @@ Plotly.newPlot('residual-plot', [trace, zeroLine, upperLine, lowerLine], layout,
 </table>
 <p><strong>Interpretation:</strong></p>
 <ul>
-<li>Model with influential observations: p-value = 0.0026 &lt; 0.05 → Reject H₀ (not normal)</li>
-<li>Model without influential observations: p-value = 0.2049 &gt; 0.05 → Fail to reject H₀</li>
-<li>After removing influential observations, residuals approximate normal distribution</li>
-<li>OLS inference is valid for the improved model</li>
+<li>Model with influential observations: p-value = 0.0026 &lt; 0.05 → Reject H₀ (not normal).</li>
+<li>Model without influential observations: p-value = 0.2049 &gt; 0.05 → Fail to reject H₀.</li>
+<li>After removing influential observations, residuals approximate normal distribution.</li>
+<li>OLS inference is valid for the improved model.</li>
 </ul>
 </section>
 <section id="q-q-plots-normality-comparison" class="slide level2 center">
@@ -933,8 +933,8 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {responsiv
 </section>
 <section id="standardized-beta-coefficients" class="slide level2 center">
 <h2>Standardized Beta Coefficients</h2>
-<div id="067d7ae0" class="cell" data-execution_count="12">
-<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="33">
+<div id="87e4e8b0" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="60">
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -1060,12 +1060,12 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {responsiv
 <section id="main-takeaways" class="slide level2 center scrollable">
 <h2>Main Takeaways</h2>
 <ol type="1">
-<li class="fragment"><p><strong>Robust model specification matters</strong> — Removing influential observations significantly improved results</p></li>
-<li class="fragment"><p><strong>Neighborhood characteristics are crucial</strong> — LSTAT is the strongest predictor</p></li>
-<li class="fragment"><p><strong>Property size matters</strong> — More rooms = higher prices</p></li>
-<li class="fragment"><p><strong>Environmental quality affects values</strong> — Pollution has negative impact</p></li>
-<li class="fragment"><p><strong>Location amenities become significant</strong> after proper model specification (CHAS)</p></li>
-<li class="fragment"><p><strong>Final model satisfies OLS assumptions</strong> — Valid for inference</p></li>
+<li class="fragment"><p><strong>Robust model specification matters</strong>; removing influential observations significantly improved results.</p></li>
+<li class="fragment"><p><strong>Neighborhood characteristics are crucial</strong>; LSTAT is the strongest predictor.</p></li>
+<li class="fragment"><p><strong>Property size matters</strong>; more rooms = higher prices.</p></li>
+<li class="fragment"><p><strong>Environmental quality affects values</strong>; pollution has negative impact.</p></li>
+<li class="fragment"><p><strong>Location amenities become significant</strong> after proper model specification (CHAS).</p></li>
+<li class="fragment"><p><strong>Final model satisfies OLS assumptions</strong>; valid for inference.</p></li>
 </ol>
 </section>
 <section id="limitations-future-research" class="slide level2 center">
@@ -1074,18 +1074,14 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {responsiv
 <div class="column" style="width:50%;">
 <p><strong>Current Limitations</strong></p>
 <ul>
-<li>Data from 1978 — Market dynamics have changed</li>
-<li>No spatial identifiers for formal tests</li>
-<li>Focus on relationships, not prediction</li>
-<li>Cross-sectional data only (no time series)</li>
+<li>Data from 1978; market dynamics have changed.</li>
+<li>No spatial identifiers for formal tests.</li>
 </ul>
 </div><div class="column" style="width:50%;">
 <p><strong>Future Directions</strong></p>
 <ul>
-<li>Apply spatial econometric methods</li>
-<li>Use more recent housing datasets</li>
-<li>Investigate non-linear relationships</li>
-<li>Analyze Machine learning comparisons</li>
+<li>Apply spatial econometric methods.</li>
+<li>Use more recent housing datasets.</li>
 </ul>
 </div></div>
 </section>
@@ -1093,9 +1089,9 @@ Plotly.newPlot('qq-plot-clean', [trace1_clean, line1_clean], layout2, {responsiv
 <h2>Thank You!</h2>
 <h3 id="questions">Questions?</h3>
 <p><br></p>
-<p><strong>Contact:</strong> Georgios Karagiannidis</p>
+<p><strong>Contact:</strong> Geokaragiann@outlook.com</p>
 <p><strong>Data Source:</strong> Harrison, D. and Rubinfeld, D.L. (1978)</p>
-<p><strong>Tools:</strong> Python, Quarto, statsmodels</p>
+<p><strong>Tools:</strong> Python, Quarto</p>
 
 </section>
     </div>
