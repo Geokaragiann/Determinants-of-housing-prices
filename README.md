@@ -63,12 +63,13 @@ quarto render quarto_files/source.qmd --to pdf
 
 ## Results and Insights
 
-The refined model, developed after removing 27 influential observations identified via Cook's Distance, yielded several significant findings:
+The analysis demonstrates that housing prices in Boston are driven by a complex interplay of property attributes, neighborhood characteristics, and environmental factors. The final model, refined through rigorous diagnostic testing and the removal of 27 influential observations, yielded several critical insights:
 
-*   **Primary Drivers:** The average number of rooms (RM) and the percentage of lower status population (LSTAT) are the most powerful predictors of housing prices.
-*   **Location Amenities:** Proximity to the Charles River (CHAS) became a statistically significant positive determinant only after the removal of influential outliers, highlighting the importance of robust estimation.
-*   **Environmental Impact:** Higher concentrations of nitric oxides (NOX) significantly decrease property values, confirming the market's sensitivity to air quality.
-*   **Model Performance:** The final refined model achieved an Adjusted R-squared of 0.850, representing a substantial improvement over the initial baseline.
+*   **Relative Importance of Predictors:** Standardized beta coefficients identify the average number of rooms (RM) and the percentage of lower status population (LSTAT) as the most powerful determinants of property value. While RM has a strong positive effect, LSTAT exhibits a substantial negative relationship.
+*   **Impact of Outlier Management:** The identification of influential data points via Cook's Distance proved essential for robust estimation. Removing these observations significantly altered the model as seen below.
+*   **Location Amenities:** Proximity to the Charles River (CHAS) only emerged as a statistically significant positive factor after addressing influential observations. This finding underscores the importance of location-based amenities once distorting data points are removed.
+*   **Environmental and Social Externalities:** The model confirms that higher crime rates (CRIM), increased pollution levels (NOX), and larger pupil-teacher ratios (PTRATIO) are all statistically significant drivers of lower housing values.
+*   **Econometric Robustness:** Despite presence of collinearity between property tax rates (TAX) and highway accessibility (RAD), both variables were retained based on their theoretical relevance and individual statistical significance, ensuring a more comprehensive understanding of the market.
 
 ## Author
 
