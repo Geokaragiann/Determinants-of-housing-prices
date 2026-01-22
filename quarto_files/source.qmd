@@ -1,5 +1,6 @@
 ---
 title: "Determinants of Housing Prices: A Regression Analysis of Boston Real Estate"
+subtitle: "Project for the course of Econometrics"
 author: "Georgios Karagiannidis"
 date: "2026-01-16"
 format:
